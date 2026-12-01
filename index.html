@@ -3285,7 +3285,7 @@ var Q=M["index"];window.QRCodeLib=Q;window.qrMatrix=function(txt,ec){var q=new Q
 (function(){
 'use strict';
 /* ========= Agenda · données, dates, récurrences, .ics, sauvegarde ========= */
-const APP_VERSION='2.82.262';
+const APP_VERSION='2.82.263';
 /* Appli « Amicale » : même code, publiée aussi sur dam-cigogne.github.io/amicale/ (seul l'onglet du groupe). Mémoire séparée : préfixe agd-am- */
 const AMI=/\/amicale(\/|$)/.test(location.pathname)||/[?&]amicale=1/.test(location.search);
 const P=AMI?'agd-am-':'agd-';
@@ -3293,6 +3293,7 @@ const K={data:P+'data',set:P+'settings',meta:P+'meta',fired:P+'fired',ms:P+'ms'}
 const BACKUP_FILE=AMI?'amicale-sauvegarde.json':'agenda-sauvegarde.json';
 const ICS_FILE='agenda.ics';
 const CHANGELOG=[
+{v:'2.82.263',d:'01/12/2026',items:['🔴 <b>Pastille « Nouveau · modifié par … »</b> : elle ne revient plus toute seule. Une simple synchronisation automatique entre téléphones la rallumait ; maintenant seule une vraie modification (visible dans « Ce qui a changé ») l’allume.']},
 {v:'2.82.262',d:'30/11/2026',items:['🗑 <b>Boîte à idées</b> : un message supprimé ne revient plus. Avant, la liste des messages déjà traités pouvait se perdre entre deux téléphones, et un téléphone ré-importait alors les messages supprimés pour tout le monde.']},
 {v:'2.82.261',d:'29/11/2026',items:['🛡 <b>Les inscrits ne disparaissent plus</b> : quand un appareil qui n’avait pas tous les inscrits (resté fermé, pas à jour) envoyait sa copie de l’événement, sa liste remplaçait celle de tout le monde. Maintenant les deux listes sont additionnées : seul un retrait volontaire (bouton retirer) enlève quelqu’un, et un message prévient quand des inscrits ont été gardés.']},
 {v:'2.82.260',d:'29/11/2026',items:['👥 <b>Liste des membres qui ne se mettait plus à jour chez les autres</b> : quand un membre n’avait pas encore rouvert l’appli depuis le dernier renouvellement des clés, le téléphone de l’administrateur gardait toute la liste pour lui (fantômes masqués, noms corrigés…). Maintenant la liste part quand même, en gardant ces membres tels quels : chez les autres, les fantômes disparaissent et les bons noms s’affichent après réouverture.']},
@@ -19514,7 +19515,7 @@ let AMEE_PV={id:'',t:0};
 function amEeChgHTML(it){const a=amc(),me=String(a&&a.me&&a.me.n||''),H=(it.hs||[]).filter(h=>h&&(+h.t||0)>AMEE_PV.t&&h.by&&String(h.by)!==me).sort((x,y)=>(+y.t||0)-(+x.t||0));if(!H.length)return '';
  return '<div class="card ee-chg"><h3 style="margin:0 0 .35rem;font-size:1rem">🆕 Ce qui a changé depuis ta dernière visite</h3>'+H.map(h=>'<div class="ee-chg-r"><b>'+esc(h.by)+'</b> <small class="mut">· '+esc(amAgo(+h.t))+'</small><br>'+(String(h.cg||'').split(' ; ').filter(Boolean).map(x=>'• '+esc(x)).join('<br>')||'• modifié (détail non disponible)')+'</div>').join('')+'</div>'}
 function amEeSeen(i){S.amSeenE=S.amSeenE||{};if(!S.amSeenB){S.amSeenB=Date.now();setTimeout(()=>{try{amSave()}catch(e){}},0)}return S.amSeenE[i.id]||S.amSeenB||0}
-function amEeNwN(i){const a=amc();if(!a||!i||i.del)return 0;const me=String(a.me&&a.me.n||''),t=amEeSeen(i);if(!((i.at||0)>t&&i.by&&String(i.by)!==me))return 0;return Math.max(1,(i.hs||[]).filter(h=>h&&(+h.t||0)>t&&h.by&&String(h.by)!==me).length)}
+function amEeNwN(i){const a=amc();if(!a||!i||i.del)return 0;const me=String(a.me&&a.me.n||''),t=amEeSeen(i);if(!((i.at||0)>t&&i.by&&String(i.by)!==me))return 0;/* 2.82.263 : seule une vraie modification (inscrite dans l’historique) allume la pastille ; une simple re-synchronisation automatique ne la rallume plus */const n=(i.hs||[]).filter(h=>h&&(+h.t||0)>t&&h.by&&String(h.by)!==me).length;return n?n:((i.hs||[]).length?0:1)}
 function amEeNwTx(i){const a=amc(),me=String(a&&a.me&&a.me.n||''),t=amEeSeen(i),n=amEeNwN(i),H=(i.hs||[]).filter(h=>h&&(+h.t||0)>t&&h.by&&String(h.by)!==me).sort((x,y)=>(+y.t||0)-(+x.t||0)),h=H[0],cg=h&&h.cg?String(h.cg):'';
  return '🔴 '+(n>1?n+' nouveautés':'Nouveau')+' · '+(h&&h.ac==='a'?'créé':'modifié')+' par '+esc(H.length?Array.from(new Set(H.map(x=>String(x.by)))).slice(0,3).join(', '):i.by)+(cg?'<small class="ee-nwd">'+esc(cg.length>90?cg.slice(0,88)+'…':cg)+'</small>':'')}
 /* 2.82.226 : dans une rangée de boutons, « 🖨 Imprimer… » devient une tuile (grosse icône au-dessus du texte) ; mêmes actions */
