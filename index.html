@@ -3285,7 +3285,7 @@ var Q=M["index"];window.QRCodeLib=Q;window.qrMatrix=function(txt,ec){var q=new Q
 (function(){
 'use strict';
 /* ========= Agenda · données, dates, récurrences, .ics, sauvegarde ========= */
-const APP_VERSION='2.82.265';
+const APP_VERSION='2.82.266';
 /* Appli « Amicale » : même code, publiée aussi sur dam-cigogne.github.io/amicale/ (seul l'onglet du groupe). Mémoire séparée : préfixe agd-am- */
 const AMI=/\/amicale(\/|$)/.test(location.pathname)||/[?&]amicale=1/.test(location.search);
 const P=AMI?'agd-am-':'agd-';
@@ -3293,6 +3293,7 @@ const K={data:P+'data',set:P+'settings',meta:P+'meta',fired:P+'fired',ms:P+'ms'}
 const BACKUP_FILE=AMI?'amicale-sauvegarde.json':'agenda-sauvegarde.json';
 const ICS_FILE='agenda.ics';
 const CHANGELOG=[
+{v:'2.82.266',d:'04/12/2026',items:['📋 <b>Réunion mensuelle</b> : tu choisis les mois où il y a une réunion. 🚫 enlève un mois (ex. décembre) : il disparaît de la carte et le rappel « Pense à programmer » ne vient plus. « 🗓 Choisir les mois des réunions » permet de cocher les mois voulus (février, mars…).']},
 {v:'2.82.265',d:'03/12/2026',items:['📊 <b>Sondages</b> : l’introduction s’écrit maintenant comme dans Word. Tu sélectionnes des mots et tu touches <b>Gras</b>, <i>Italique</i> ou <u>Souligné</u>, le texte change directement ; plus d’étoiles ni de tirets. <b>🔠 En gros</b> agrandit la ligne où tu te trouves.']},
 {v:'2.82.264',d:'03/12/2026',items:['📊 <b>Sondages</b> : le texte d’introduction a une grande zone lisible (jusqu’à 1000 caractères), des boutons <b>Gras</b>, <i>Italique</i>, Souligné et 🔠 En gros, et un aperçu de ce que verront les gens','🔄 La ligne rouge « Dernier problème : serveur : Load failed » (coupure réseau passagère) disparaît dès que la synchronisation suivante réussit']},
 {v:'2.82.263',d:'01/12/2026',items:['🔴 <b>Pastille « Nouveau · modifié par … »</b> : elle ne revient plus toute seule. Une simple synchronisation automatique entre téléphones la rallumait ; maintenant seule une vraie modification (visible dans « Ce qui a changé ») l’allume.']},
@@ -9856,6 +9857,7 @@ async function act(a,el,e){
   case 'sn-open':amSnapOpen();break;
   case 'ck-lost':amCkLost();break;
   case 'rp-open':case 'rp-back':case 'rp-new':case 'rp-vote':case 'rp-iv':case 'rp-ivb':case 'rp-ivall':case 'rp-dadd':case 'rp-ddel':case 'rp-pl':case 'rp-launch':case 'rp-fix':case 'rp-reopen':case 'rp-rl':case 'rp-rl1':case 'rp-rlp':case 'rp-nop':case 'rp-rld':case 'rp-dnote':case 'rp-pt-add':case 'rp-pt-x':case 'rp-pt-del':case 'rp-del':amRpAct(a,ds_).catch(()=>toast('Action impossible',2500));break;
+  case 'rn-skip':case 'rn-months':amRnMonths(ds_.m||'').catch(()=>toast('Action impossible',2500));break;
   case 'rn-open':case 'rn-m':case 'rn-vote':case 'rn-prep':case 'rn-iv':case 'rn-ivb':case 'rn-ivall':case 'rn-dadd':case 'rn-ddel':case 'rn-launch':case 'rn-fix':case 'rn-reopen':case 'rn-pl':case 'rn-pt-add':case 'rn-pt-def':case 'rn-pt-x':case 'rn-pt-up':case 'rn-pt-dn':case 'rn-pt-del':case 'rn-bm':case 'rn-rl':case 'rn-rl1':case 'rn-rlp':case 'rn-nop':case 'rn-rld':case 'rn-dnote':amRnAct(a,ds_).catch(()=>toast('Action impossible',2500));break;
   case 'ch-z':case 'ch-zun':chResetAct(a,ds_.m).catch(()=>toast('Action impossible',2500));break;
   case 'cs-imp':case 'cs-add':case 'cs-del':case 'cs-map':amCsAct(a,ds_).catch(()=>toast('Action impossible',2500));break;
@@ -12579,7 +12581,7 @@ function remList(){
  }}catch(e){}
  try{const a=amc();if(a&&!demo){const cl=(d,hh)=>new Date(d.getFullYear(),d.getMonth(),d.getDate(),hh,0,0).getTime(),nw=new Date();
   if(a.apriv){const c1=new Date(nw.getFullYear(),nw.getMonth(),1),c2=new Date(nw.getFullYear(),nw.getMonth()+1,1),t=cl(c1,18)>n?cl(c1,18):cl(c2,18),mk=rnMk(new Date(t)),o=rnGet(mk);
-   if(!(o&&o.st==='f')&&t<=n+31*864e5)out.push({id:'rn|adm|'+mk,at:t,m:{t:'📋 Réunion mensuelle amicale',b:'Pense à programmer la réunion mensuelle ! Ouvre Agenda › Réunion mensuelle.',g:'rn|adm|'+mk}})}
+   if(!(o&&(o.st==='f'||o.st==='x'))&&t<=n+31*864e5)out.push({id:'rn|adm|'+mk,at:t,m:{t:'📋 Réunion mensuelle amicale',b:'Pense à programmer la réunion mensuelle ! Ouvre Agenda › Réunion mensuelle.',g:'rn|adm|'+mk}})}
   Object.values(a.it||{}).forEach(i=>{if(!i||i.kind!=='rn'||i.del)return;const o=rnGet(String(i.id).slice(2,6)+'-'+String(i.id).slice(6));if(!o||o.st!=='f'||!(o.iv.includes(a.me.id)||a.apriv))return;const f=o.ds.find(x=>x.i===o.fd);if(!f)return;
    const at=atTime(f.d,f.tm?tmin(f.tm):1080).getTime()-7*864e5;if(at<n-60000||at>n+14*864e5)return;out.push({id:'rn|'+i.id+'|w',at,m:{t:'📋 Réunion mensuelle amicale',b:'Dans 1 semaine : '+rnDl(f)+(o.pl?' · '+o.pl+' 📍':''),g:'rn|'+i.id+'|w'}})})}}catch(e){}
  return out.sort((x,y)=>x.at-y.at).slice(0,120);
@@ -20274,7 +20276,7 @@ function rnGet(m){const it=rnItem(m);if(!it||it.del)return null;const o=Object.a
 function rnSuClean(s0){if(!s0||typeof s0!=='object')return null;const n=v=>Math.round(+v)||0,L=(A,k)=>(Array.isArray(A)?A:[]).slice(0,k).map(r=>[String(r[0]||'').slice(0,40),n(r[1]),n(r[2])]);
  return{p:String(s0.p||'').slice(0,50),m:/^20\d\d-\d\d$/.test(s0.m||'')?s0.m:'',t:n(s0.t),r:n(s0.r),g:n(s0.g),f:n(s0.f),pm:L(s0.pm,8),ct:L(s0.ct,20),em:L(s0.em,20)}}
 function rnClean(o){const T=(v,n)=>String(v==null?'':v).slice(0,n),id=v=>/^[a-z0-9]{1,16}$/.test(v)?v:'';
- return{m:/^20\d\d-\d\d$/.test(o.m)?o.m:'',st:['p','v','f'].includes(o.st)?o.st:'p',iv:(o.iv||[]).map(id).filter(Boolean).slice(0,60),
+ return{m:/^20\d\d-\d\d$/.test(o.m)?o.m:'',st:['p','v','f','x'].includes(o.st)?o.st:'p',iv:(o.iv||[]).map(id).filter(Boolean).slice(0,60),
   ds:(o.ds||[]).filter(x=>x&&/^\d{4}-\d\d-\d\d$/.test(x.d)).slice(0,12).map(x=>({i:T(x.i,10),d:x.d,tm:/^\d\d:\d\d$/.test(x.tm||'')?x.tm:'',n:T(x.n,160)})),
   fd:T(o.fd,10),pl:T(o.pl,80),pts:(o.pts||[]).slice(0,60).map(odjPtC),aq:id(o.aq||''),bm:/^20\d\d-\d\d$/.test(o.bm||'')?o.bm:'',fe:id(o.fe||''),su:rnSuClean(o.su)}}
 const rnZ=o=>{const all=amList();return(o.iv||[]).some(id=>{const p=all.find(x=>x.id===id);return p&&p.l==='a'})?'a':'b'};
@@ -20289,7 +20291,7 @@ function rvAll(m){const a=amc(),R={};Object.values((a&&a.it)||{}).forEach(i=>{if
 function rnVote(m,did){const a=amc(),o=rnGet(m),it=rnItem(m);if(!a||!o||!it||o.st!=='v')return;let cur=(rvAll(m)[a.me.id]||[]).slice();if(did==='-'||did==='?')cur=cur.includes(did)?[]:[did];else{cur=cur.filter(x=>x!=='-'&&x!=='?');const k=cur.indexOf(did);if(k>=0)cur.splice(k,1);else cur.push(did)}
  amItemSave({id:rvId(m,a.me.id),kind:'rv',tx:'Vote réunion',bd:JSON.stringify(Object.assign({m,y:cur.slice(0,12)},odjPaK(rvId(m,a.me.id)))),x:0,del:0,d:'',w:'',qt:'',tm:'',pl:'',l:'',z:it.z||'b'})}
 const rnBest=o=>{const R=rvAll(o.m),c=x=>o.iv.filter(id=>(R[id]||[]).includes(x.i)).length;let b=null,bn=0;o.ds.forEach(x=>{const n=c(x);if(n>bn){bn=n;b=x}});return b};
-function rnStat(o){if(!o)return 'pas encore préparée';if(o.st==='f'){const f=o.ds.find(x=>x.i===o.fd);return '📅 '+(f?rnDl(f):'date fixée')}
+function rnStat(o){if(!o)return 'pas encore préparée';if(o.st==='x')return '🚫 pas de réunion ce mois-ci';if(o.st==='f'){const f=o.ds.find(x=>x.i===o.fd);return '📅 '+(f?rnDl(f):'date fixée')}
  if(o.st==='v'){const R=rvAll(o.m);return '🗳 vote en cours ('+o.iv.filter(id=>R[id]).length+'/'+o.iv.length+' ont voté)'}return 'en préparation'}
 /* ---- import du rapport SumUp (copier-coller) : on ne garde que les chiffres utiles ---- */
 function rnSuParse(t){
@@ -20470,8 +20472,8 @@ function rpSave(o,notify){const a=amc();if(!a)return;const pv=a.it[o.id],z=rnZ(o
 /* id du vote : 'rx' + 8 car. de la réunion + 6 car. du membre = 16 car. (longueur maximale d’un document) */
 /* 2.82.150 : qui relancer ? Jamais ceux qui ont dit non (🙅), ni ceux qui ne sont pas dispo à la date fixée, ni ceux qui ont noté une absence ce(s) jour(s)-là */
 /* 2.82.161 : choisir soi-même qui relancer (cases à cocher, pré-cochées) */
-async function amPickRl(title,info,ids,pre,nm){const sel=new Set(pre),h=e=>{const c=e.target;if(c&&c.dataset&&c.dataset.rpk){if(c.checked)sel.add(c.dataset.rpk);else sel.delete(c.dataset.rpk)}};document.addEventListener('change',h,true);
- try{const r=await ask({title,html:'<p class="mut" style="font-size:.86rem;margin:.1rem 0 .4rem">'+info+'</p><div style="max-height:50vh;overflow:auto">'+ids.map(id=>'<label style="display:flex;gap:.6rem;align-items:center;padding:.35rem 0;border-top:1px solid var(--line);font-weight:400"><input type="checkbox" data-rpk="'+esc(id)+'"'+(sel.has(id)?' checked':'')+' style="width:22px;height:22px;flex:none;margin:0"><span>'+esc(nm(id))+'</span></label>').join('')+'</div>',btns:[{label:'🔔 Relancer les personnes cochées',value:'ok',cls:'pri'},{label:'Annuler',value:null}]});
+async function amPickRl(title,info,ids,pre,nm,lbl){const sel=new Set(pre),h=e=>{const c=e.target;if(c&&c.dataset&&c.dataset.rpk){if(c.checked)sel.add(c.dataset.rpk);else sel.delete(c.dataset.rpk)}};document.addEventListener('change',h,true);
+ try{const r=await ask({title,html:'<p class="mut" style="font-size:.86rem;margin:.1rem 0 .4rem">'+info+'</p><div style="max-height:50vh;overflow:auto">'+ids.map(id=>'<label style="display:flex;gap:.6rem;align-items:center;padding:.35rem 0;border-top:1px solid var(--line);font-weight:400"><input type="checkbox" data-rpk="'+esc(id)+'"'+(sel.has(id)?' checked':'')+' style="width:22px;height:22px;flex:none;margin:0"><span>'+esc(nm(id))+'</span></label>').join('')+'</div>',btns:[{label:lbl||'🔔 Relancer les personnes cochées',value:'ok',cls:'pri'},{label:'Annuler',value:null}]});
   return r==='ok'?ids.filter(id=>sel.has(id)):null}finally{document.removeEventListener('change',h,true)}}
 function rlPick(o,R,kf,meId){let AB=[];try{AB=amAbs()}catch(e){}const abs=(id,d)=>AB.some(b=>b.w===id&&b.d1<=d&&b.d2>=d),fx=o.st==='f'?(o.ds||[]).find(x=>x.i===o.fd):null,L=[],X=[];
  const KN=new Set(amList().filter(p=>!p.x).map(p=>p.id));(o.iv||[]).forEach(id=>{if(id===meId||!KN.has(id))return;const y=R[kf(id)]||[];
@@ -20572,12 +20574,19 @@ async function amRpAct(a0,ds){
   case 'rp-pt-del':o.pts=o.pts.filter(y=>y.i!==ds.i);rpSave(o,false);return;
   case 'rp-del':{const r=await ask({title:'Supprimer cette réunion ?',text:'Elle disparaît pour tout le monde (et de l’agenda si la date était fixée).',btns:[{label:'Supprimer',value:'ok',cls:'dng'},{label:'Annuler',value:null}]});if(r!=='ok')return;const pe=o.fe&&a.it[o.fe];if(pe&&!pe.del)amItemSave(Object.assign({},pe,{del:1}));amItemSave(Object.assign({},a.it[o.id],{del:1,nh:''}));return amRpAct('rp-back',{})}
  }}
+async function amRnMonths(m1){const a=amc();if(!a||!(a.apriv||demo))return;const now=new Date(),M=[];for(let k=0;k<12;k++)M.push(rnMk(new Date(now.getFullYear(),now.getMonth()+k,1)));
+ const sk=m=>{const o=rnGet(m);return !!(o&&o.st==='x')},Nm=m=>chName(m).replace(/^./,x=>x.toUpperCase());let keep;
+ if(m1){const o=rnGet(m1);if(o&&o.st==='f'){toast('La date est déjà fixée : supprime d’abord la réunion',3500);return}
+  const r=await ask({title:'🚫 Pas de réunion en '+chName(m1)+' ?',text:'Ce mois disparaît de la carte et le rappel « Pense à programmer » ne vient plus.'+(o&&o.st==='v'?' Le vote en cours est arrêté.':'')+' Tu peux le remettre avec « 🗓 Choisir les mois des réunions ».',btns:[{label:'Pas de réunion ce mois',value:'ok',cls:'pri'},{label:'Annuler',value:null}]});if(r!=='ok')return;keep=M.filter(m=>m!==m1&&!sk(m))}
+ else{keep=await amPickRl('🗓 Mois des réunions mensuelles','Coche les mois où il y a une réunion. Les mois décochés disparaissent de la carte et du rappel « Pense à programmer ».',M,M.filter(m=>!sk(m)),Nm,'✅ Enregistrer');if(!keep)return}
+ let n=0,fx=0;M.forEach(m=>{const o=rnGet(m),off=!keep.includes(m);if(off&&!(o&&o.st==='x')){if(o&&o.st==='f'){fx++;return}rnSave(m,Object.assign(o||rnDef(m),{st:'x'}),false);n++}else if(!off&&o&&o.st==='x'){rnSave(m,Object.assign(o,{st:'p'}),false);n++}});
+ toast(fx?'⚠️ '+fx+' mois gardé'+(fx>1?'s':'')+' : la date est déjà fixée':n?'🗓 Mois des réunions enregistrés':'Rien de changé',3000);render()}
 function amRnCard(){
  const a=amc();if(!a)return '';const adm=!!a.apriv||demo,now=new Date(),c=rnMk(now),n=rnMk(new Date(now.getFullYear(),now.getMonth()+1,1)),td=today();
  const btn=m=>'<button class="chip on" data-act="rn-open" data-m="'+m+'">Ouvrir</button>';
- if(adm){const oc=rnGet(c),need=!(oc&&oc.st==='f');
-  return '<div class="card"'+(need?' style="border-color:#FFB020"':'')+'><h3>📋 Réunion mensuelle</h3>'+(need?'<p style="margin:.2rem 0;font-size:.9rem"><b>⏰ Pense à programmer la réunion de '+esc(chName(c))+' !</b></p>':'')+
-   [c,n].map(m=>'<div style="display:flex;align-items:center;gap:.5rem;justify-content:space-between;padding:.3rem 0;border-top:1px solid var(--line)"><span style="font-size:.9rem"><b style="text-transform:capitalize">'+esc(chName(m))+'</b><br><span class="mut">'+esc(rnStat(rnGet(m)))+'</span></span>'+btn(m)+'</div>').join('')+'</div>'}
+ if(adm){/* 2.82.266 : le bureau choisit les mois où il y a une réunion (ex. pas en décembre) */const oc=rnGet(c),skc=!!(oc&&oc.st==='x'),M=[];for(let k=0;k<13&&M.length<2;k++){const m=rnMk(new Date(now.getFullYear(),now.getMonth()+k,1)),o=rnGet(m);if(!(o&&o.st==='x'))M.push(m)}const need=!skc&&!(oc&&oc.st==='f');
+  return '<div class="card"'+(need?' style="border-color:#FFB020"':'')+'><h3>📋 Réunion mensuelle</h3>'+(need?'<p style="margin:.2rem 0;font-size:.9rem"><b>⏰ Pense à programmer la réunion de '+esc(chName(c))+' !</b></p>':'')+(skc?'<p class="mut" style="margin:.2rem 0;font-size:.88rem">🚫 Pas de réunion en '+esc(chName(c))+'</p>':'')+
+   M.map(m=>{const o=rnGet(m);return '<div style="display:flex;align-items:center;gap:.5rem;justify-content:space-between;padding:.3rem 0;border-top:1px solid var(--line)"><span style="font-size:.9rem"><b style="text-transform:capitalize">'+esc(chName(m))+'</b><br><span class="mut">'+esc(rnStat(o))+'</span></span><span style="display:flex;gap:.3rem;flex:none">'+(o&&o.st==='f'?'':'<button class="chip" data-act="rn-skip" data-m="'+m+'" title="Pas de réunion ce mois-ci" aria-label="Pas de réunion ce mois-ci">🚫</button>')+btn(m)+'</span></div>'}).join('')+'<button class="chip" data-act="rn-months" style="width:100%;margin-top:.45rem">🗓 Choisir les mois des réunions</button></div>'}
  const L=[c,n].map(m=>rnGet(m)).filter(o=>o&&o.iv.includes(a.me.id)&&(o.st==='v'||(o.st==='f'&&((o.ds.find(x=>x.i===o.fd)||{}).d||'')>=td)));
  return L.map(o=>'<div class="card"><h3>📋 Réunion mensuelle amicale</h3><div style="display:flex;align-items:center;gap:.5rem;justify-content:space-between"><span style="font-size:.9rem">'+(o.st==='v'?'<b>🗳 Choisis tes dates</b>':'<b>'+esc(rnStat(o))+'</b>'+(o.pl?'<br>📍 '+esc(o.pl):''))+'</span>'+btn(o.m)+'</div></div>').join('')}
 function rnDipCard(m,adm){
