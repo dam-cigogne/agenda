@@ -1897,6 +1897,8 @@ html.ami #main{padding-bottom:env(safe-area-inset-bottom)}
 #odj-rm b{flex:1;min-width:0;text-align:center;font-size:.85rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #odj-rm button{min-width:2.6rem;height:2.2rem;border-radius:999px;border:0;background:rgba(255,255,255,.18);color:#fff;font-size:1.2rem;font-weight:800}
 #odj-rm{background:linear-gradient(125deg,#7c3aed,#db2777)}
+
+.odp-phs{display:flex;gap:2vw;justify-content:center;margin-top:2.2vh}.odp-phs img{max-height:44vh;max-width:46%;border-radius:1.2vw;object-fit:contain;box-shadow:0 1.5vh 4vh rgba(0,0,0,.35);background:rgba(255,255,255,.08)}.odp-phs img:not([src]){display:none}
 </style>
 <style id="amsnd-css">
 .amx-prw{display:flex;gap:.35rem;align-items:stretch}.amx-prw .amx-pr{flex:1;min-width:0}
@@ -3290,7 +3292,7 @@ var Q=M["index"];window.QRCodeLib=Q;window.qrMatrix=function(txt,ec){var q=new Q
 (function(){
 'use strict';
 /* ========= Agenda · données, dates, récurrences, .ics, sauvegarde ========= */
-const APP_VERSION='2.82.271';
+const APP_VERSION='2.82.272';
 /* Appli « Amicale » : même code, publiée aussi sur dam-cigogne.github.io/amicale/ (seul l'onglet du groupe). Mémoire séparée : préfixe agd-am- */
 const AMI=/\/amicale(\/|$)/.test(location.pathname)||/[?&]amicale=1/.test(location.search);
 const P=AMI?'agd-am-':'agd-';
@@ -3298,6 +3300,7 @@ const K={data:P+'data',set:P+'settings',meta:P+'meta',fired:P+'fired',ms:P+'ms'}
 const BACKUP_FILE=AMI?'amicale-sauvegarde.json':'agenda-sauvegarde.json';
 const ICS_FILE='agenda.ics';
 const CHANGELOG=[
+{v:'2.82.272',d:'04/12/2026',items:['📷 Projection de la réunion : les photos jointes aux messages de la boîte à idées s’affichent sur la diapo de l’idée (sur l’écran relié, la projection plein écran et les deux écrans)']},
 {v:'2.82.271',d:'04/12/2026',items:['📽️ Projection : chaque idée de la boîte à idées et chaque sondage a sa propre diapo. 🎮 Sur le téléphone, sous la diapo affichée : boutons ✅ Faisable / 🛠 À améliorer / ❌ Infaisable et une zone pour noter l’avis de chacun','📅 Ordre du jour automatique : les repas, les événements avec inscrits et les ventes apparaissent aussi dans « Prochains événements » et « Retour sur le mois » (seuls les événements simples étaient repris)']},
 {v:'2.82.270',d:'04/12/2026',items:['⚡ <b>Ordre du jour automatique</b> : plus rien à faire. En ouvrant l’ordre du jour de la réunion, il se remplit tout seul avec les infos de l’appli, et il se <b>met à jour à chaque ouverture</b> jusqu’au jour de la réunion (nouveaux inscrits, tâches faites, nouveaux messages, sondages…). Un point que tu modifies (ou que la trésorière complète) n’est plus jamais remplacé ; un point supprimé ne revient pas.']},
 {v:'2.82.269',d:'04/12/2026',items:['⚡ <b>Préparer automatiquement</b> : nouvelle partie <b>📊 Sondages en cours</b> ; la trésorerie arrive prête à compléter (solde banque, caisse, recettes et dépenses du mois, <b>budget des prochains événements</b> avec ce qui est déjà encaissé) ; « qui présente » est rempli tout seul (président pour le mot d’accueil, trésorière pour la trésorerie) : avec <b>📨 Demander à chacun sa partie</b>, chacun reçoit seulement ses points.']},
@@ -17158,7 +17161,7 @@ function odjRmCl(i,v){const a=amc(),id8=x=>String(x).replace(/[^a-z0-9]/gi,'').s
 function odjRmSoon(){clearTimeout(ODJ_RM.t);ODJ_RM.t=setTimeout(()=>{odjRmSend().catch(()=>{})},350)}
 async function odjRmSend(off){if(!ODJ_RM.c||demo||!famUrl())return;const I=await ecrIds(ODJ_RM.c),k=ecrK(ODJ_RM.c);
  try{if(off){await ecrPut(I.pid,k,await ecrEnc(I.key,{on:0,t:Date.now()}));return}const o=odjGet();if(!o)return;const S_=odjSlides(o),js=JSON.stringify(S_);ODJ_RM.n=Math.max(0,Math.min(S_.length-1,ODJ_RM.n));
-  if(js!==ODJ_RM.js){const v=Date.now();await ecrPut(I.id,k,await ecrEnc(I.key,{S:S_,ti:odjInfo(o).nm}));ODJ_RM.js=js;ODJ_RM.v=v}
+  if(js!==ODJ_RM.js){const PH=ODJ_RM.ph||(ODJ_RM.ph=new Set());for(const mm of js.matchAll(/data-cxph=\\"([^"\\]+)/g)){const pid=mm[1];if(PH.has(pid))continue;const u=await amCxPhGet(pid);if(!u)continue;const hh=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('agd-ecran-ph:'+ODJ_RM.c+':'+pid)))).slice(0,16).map(y=>y.toString(16).padStart(2,'0')).join('');await ecrPut(hh,k,await ecrEnc(I.key,{u}));PH.add(pid)}const v=Date.now();await ecrPut(I.id,k,await ecrEnc(I.key,{S:S_,ti:odjInfo(o).nm}));ODJ_RM.js=js;ODJ_RM.v=v}
   await ecrPut(I.pid,k,await ecrEnc(I.key,{v:ODJ_RM.v,n:ODJ_RM.n,on:1,t:Date.now()}));ODJ_RM.err=''}
  catch(e){const pr=String(e&&e.message)==='pris';ODJ_RM.err=pr?'écran relié à un autre téléphone':'pas de connexion';if(pr)toast('📺 Cet écran est déjà relié à un autre téléphone : sur l’écran, choisis « 🔄 Nouveau code » puis recommence',7000)}
  odjRmUpd()}
@@ -17167,7 +17170,7 @@ async function odjRm(){if(ODJ_RM.on){ODJ_RM.on=0;odjRmSend(true).catch(()=>{});o
  let last='';try{last=localStorage.getItem('agd-ecr-last')||''}catch(e){}const u=ecrUrl(),apk=FAM_URL_DEF&&famUrl()===FAM_URL_DEF?amPub()+'ecran.apk':'';
  const v=await amForm('🎮 Télécommande','<b>1.</b> Sur l’écran (ordinateur branché au projecteur, TV…), ouvre :<br><a href="'+esc(u)+'" target="_blank" rel="noopener" style="word-break:break-all">'+esc(u)+'</a>'+(apk?'<br>📺 Dongle Android TV : installe l’appli <a href="'+esc(apk)+'" target="_blank" rel="noopener">Amicale – Écran</a>.':'')+'<br><b>2.</b> Un code s’affiche sur l’écran : tape-le ici.<br><b>3.</b> Ton téléphone fait avancer l’écran (‹ ›) et tu prends tes notes sous chaque point.',[{k:'c',l:'Code affiché sur l’écran',v:last,ph:'ABCD-EFGH'}],'📺 Relier l’écran');
  if(!v)return;const c=String(v.c||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length!==8||[...c].some(x=>!ECR_A.includes(x))){toast('Code incorrect : 8 lettres et chiffres, comme sur l’écran',3500);return}
- try{localStorage.setItem('agd-ecr-last',c)}catch(e){}ODJ_RM={on:1,c,n:0,js:'',v:0,t:null,err:''};ODJ_NOTES=true;odjRender(1);await odjRmSend();if(!ODJ_RM.err)toast('📺 Écran relié ! ‹ › en bas pour avancer',4000)}
+ try{localStorage.setItem('agd-ecr-last',c)}catch(e){}ODJ_RM={on:1,c,n:0,js:'',v:0,t:null,err:'',ph:new Set()};ODJ_NOTES=true;odjRender(1);await odjRmSend();if(!ODJ_RM.err)toast('📺 Écran relié ! ‹ › en bas pour avancer',4000)}
 
 function odjInfo(o){const a=amc()||{},fx=(o.ds||[]).find(x=>x.i===o.fd);return{nm:ODJ.ty==='rn'?'Réunion de '+chName(ODJ.id):(o.t||'Réunion')+' · '+rpEvN(o),dt:fx?rnDl(fx):'',pl:o.pl||'',am:((a.em||'👥')+' '+(a.nm||'')).trim()}}
 function odjGroups(P){const G=[];let cur=null;P.forEach(x=>{if(x.k==='h'){cur={h:x,L:[]};G.push(cur)}else{if(!cur){cur={h:null,L:[]};G.push(cur)}cur.L.push(x)}});return G}
@@ -17187,7 +17190,7 @@ async function odjPres(){if(!odjGet())return;
   if(!r){odjRender(1);return}if(r==='w'){odjWOpen();return}}
  odjPresHere()}
 function odjWAlive(){return ODJ_W&&ODJ_W.w&&!ODJ_W.w.closed}
-function odjWBuild(){if(!odjWAlive())return;const o=odjGet();if(!o)return;const S_=odjSlides(o),d=ODJ_W.w.document,tr=d.querySelector('.odp-tr');if(!tr)return;tr.innerHTML=S_.join('');ODJ_W.n=S_.length;ODJ_W.t=[...tr.querySelectorAll('.odp-s')].map(s=>{const b=s.querySelector('.odp-ph b,h1,.odp-h3');return b?b.textContent.trim().slice(0,40):''});odjWGo(ODJ_W.cur)}
+function odjWBuild(){if(!odjWAlive())return;const o=odjGet();if(!o)return;const S_=odjSlides(o),d=ODJ_W.w.document,tr=d.querySelector('.odp-tr');if(!tr)return;tr.innerHTML=S_.join('');ODJ_W.n=S_.length;try{tr.querySelectorAll('img[data-cxph]').forEach(async im=>{const u=await amCxPhGet(im.dataset.cxph);if(u)im.src=u})}catch(e){}ODJ_W.t=[...tr.querySelectorAll('.odp-s')].map(s=>{const b=s.querySelector('.odp-ph b,h1,.odp-h3');return b?b.textContent.trim().slice(0,40):''});odjWGo(ODJ_W.cur)}
 function odjWGo(n){if(!odjWAlive()){odjWBar();return}const d=ODJ_W.w.document;ODJ_W.cur=Math.max(0,Math.min(ODJ_W.n-1,n));d.querySelectorAll('.odp-s').forEach((s,i)=>s.classList.toggle('on',i===ODJ_W.cur));const c=d.querySelector('.odp-n');if(c)c.textContent=(ODJ_W.cur+1)+' / '+ODJ_W.n;odjWBar()}
 function odjWBar(){const b=document.getElementById('odj-rc');if(!b)return;if(!odjWAlive()){b.remove();return}b.querySelector('b').textContent=(ODJ_W.cur+1)+' / '+ODJ_W.n+(ODJ_W.t[ODJ_W.cur]?' · '+ODJ_W.t[ODJ_W.cur]:'')}
 function odjWOpen(){const w=window.open('','odj_proj','popup=yes,width=1280,height=720');if(!w){toast('Fenêtre bloquée : autorise les fenêtres « pop-up » pour ce site, puis recommence',6000);return}
@@ -17656,17 +17659,19 @@ function odjPrint(){const o=odjGet();if(!o)return;const I=odjInfo(o),G=odjGroups
   '<div style="margin-top:22px"><b>📝 Notes</b>'+'<div style="border-bottom:1px dotted #999;height:26px"></div>'.repeat(7)+'</div>';
  odjPdfOut(amDocFrame((o.pts.some(x=>x.nt)?'Compte rendu — ':'Ordre du jour — ')+I.nm,[I.dt?'📅 '+esc(I.dt):'',I.pl?'📍 '+esc(I.pl):'',tot?'⏱ '+odjDur(tot)+' prévues':''].filter(Boolean).join(' · '),body||'<p>Rien de prévu pour l’instant.</p>'),'Ordre-du-jour-'+amSlug(I.nm)+'.pdf',(o.pts.some(x=>x.nt)?'Compte rendu — ':'Ordre du jour — ')+I.nm)}
 /* 2.82.271 : dans la projection, chaque idée et chaque sondage a sa propre diapo */
+/* 2.82.272 : photos jointes aux messages de la boîte à idées, affichées sur la diapo de l’idée */
+function odjPhH(x){if(!x||!/^ac/.test(x.i))return '';const a=amc();if(!a||!a.kB)return '';const id8=y=>String(y).replace(/[^a-z0-9]/gi,'').slice(-8),cm=amItems('cm').find(it=>!it.del&&'ac'+id8(it.id)===x.i);const P=cm?(amCmP(cm).ph||[]).slice(0,2):[];return P.length?'<div class="odp-phs">'+P.map(pid=>'<img data-cxph="'+esc(pid)+'" alt="Photo jointe">').join('')+'</div>':''}
 const odjChunk=g=>(g&&g.h&&/^au_h(4|s)$/.test(g.h.i))?1:4;
 function odjSlPts(o){const G=odjGroups(o.pts).filter(g=>g.h||g.L.length),R=[[]];if(G.length>1)R.push([]);G.forEach(g=>{const K=odjChunk(g);for(let c=0;c<Math.max(1,g.L.length);c+=K)R.push(g.L.slice(c,c+K))});R.push([]);return R}
 function odjSlides(o){const I=odjInfo(o),G=odjGroups(o.pts).filter(g=>g.h||g.L.length),S_=[];
  S_.push('<div class="odp-s odp-cov"><small>'+esc(I.am)+'</small><h1>Ordre du jour</h1><h2>'+esc(I.nm)+'</h2>'+((I.dt||I.pl)?'<p>'+[I.dt?'📅 '+esc(I.dt):'',I.pl?'📍 '+esc(I.pl):''].filter(Boolean).join('<br>')+'</p>':'')+'<div class="odp-hint">Touche à droite ou → pour avancer</div></div>');
  if(G.length>1)S_.push('<div class="odp-s"><h3 class="odp-h3">Au programme</h3><div class="odp-sum">'+G.map((g,k)=>{const d=odjMn(g.L);return '<div><span style="background:linear-gradient(125deg,'+odjCol(k)+')">'+(k+1)+'</span><b>'+esc(g.h?g.h.t:'Points à aborder')+'</b>'+(d?'<em>'+odjDur(d)+'</em>':'')+'</div>'}).join('')+'</div></div>');
- G.forEach((g,k)=>{const ch=[];const K=odjChunk(g);for(let c=0;c<Math.max(1,g.L.length);c+=K)ch.push(g.L.slice(c,c+K));ch.forEach((L,c)=>S_.push('<div class="odp-s"><div class="odp-ph" style="background:linear-gradient(125deg,'+odjCol(k)+')"><span>'+(k+1)+'</span><div><b>'+esc(g.h?g.h.t:'Points à aborder')+(ch.length>1?' <i>('+(c+1)+'/'+ch.length+')</i>':'')+'</b>'+(g.h&&g.h.d?'<small>'+esc(g.h.d)+'</small>':'')+'</div></div><div class="odp-list">'+(L.map(x=>{const LL=odjLines(x.d);return '<div class="odp-it'+(x.x?' done':'')+'"><b>'+(x.x?'✔ ':'')+esc(x.t)+'</b>'+(LL.length?'<ul>'+LL.map(l=>'<li>'+esc(l)+'</li>').join('')+'</ul>':'')+((x.w||x.mn)?'<div class="odp-mt">'+(x.w?'<span>👤 '+esc(x.w)+'</span>':'')+(x.mn?'<span>⏱ '+x.mn+' min</span>':'')+'</div>':'')+'</div>'}).join('')||'<div class="odp-it"><b>—</b></div>')+'</div></div>'))});
+ G.forEach((g,k)=>{const ch=[];const K=odjChunk(g);for(let c=0;c<Math.max(1,g.L.length);c+=K)ch.push(g.L.slice(c,c+K));ch.forEach((L,c)=>S_.push('<div class="odp-s"><div class="odp-ph" style="background:linear-gradient(125deg,'+odjCol(k)+')"><span>'+(k+1)+'</span><div><b>'+esc(g.h?g.h.t:'Points à aborder')+(ch.length>1?' <i>('+(c+1)+'/'+ch.length+')</i>':'')+'</b>'+(g.h&&g.h.d?'<small>'+esc(g.h.d)+'</small>':'')+'</div></div><div class="odp-list">'+(L.map(x=>{const LL=odjLines(x.d);return '<div class="odp-it'+(x.x?' done':'')+'"><b>'+(x.x?'✔ ':'')+esc(x.t)+'</b>'+(LL.length?'<ul>'+LL.map(l=>'<li>'+esc(l)+'</li>').join('')+'</ul>':'')+odjPhH(x)+((x.w||x.mn)?'<div class="odp-mt">'+(x.w?'<span>👤 '+esc(x.w)+'</span>':'')+(x.mn?'<span>⏱ '+x.mn+' min</span>':'')+'</div>':'')+'</div>'}).join('')||'<div class="odp-it"><b>—</b></div>')+'</div></div>'))});
  S_.push('<div class="odp-s odp-cov"><h1>Merci !</h1><h2>Des questions ?</h2><small>'+esc(I.am)+'</small></div>');
  return S_}
 function odjPresHere(){const o=odjGet();if(!o)return;const S_=odjSlides(o);
  const old=document.getElementById('odp');if(old)old.remove();
- const d=document.createElement('div');d.id='odp';d.innerHTML='<div class="odp-tr">'+S_.join('')+'</div><div class="odp-bar"><button data-o="-1" aria-label="Précédent">‹</button><span class="odp-n"></span><button data-o="1" aria-label="Suivant">›</button><button data-o="x" aria-label="Fermer">✕</button></div>';document.body.appendChild(d);
+ const d=document.createElement('div');d.id='odp';d.innerHTML='<div class="odp-tr">'+S_.join('')+'</div><div class="odp-bar"><button data-o="-1" aria-label="Précédent">‹</button><span class="odp-n"></span><button data-o="1" aria-label="Suivant">›</button><button data-o="x" aria-label="Fermer">✕</button></div>';document.body.appendChild(d);try{amCxPhLoad()}catch(e){}
  let cur=0,tx=null;const go=n=>{cur=Math.max(0,Math.min(S_.length-1,n));d.querySelectorAll('.odp-s').forEach((s,i)=>s.classList.toggle('on',i===cur));d.querySelector('.odp-n').textContent=(cur+1)+' / '+S_.length};
  const kd=e=>{if(['ArrowRight','ArrowDown','PageDown',' ','Enter','ArrowLeft','ArrowUp','PageUp','Backspace','Escape'].includes(e.key)){e.stopImmediatePropagation()}if(['ArrowRight','ArrowDown','PageDown',' ','Enter'].includes(e.key)){e.preventDefault();go(cur+1)}else if(['ArrowLeft','ArrowUp','PageUp','Backspace'].includes(e.key)){e.preventDefault();go(cur-1)}else if(e.key==='Escape')close()};
  const close=()=>{window.removeEventListener('keydown',kd,true);d.remove();try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}};
