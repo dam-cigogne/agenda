@@ -3292,7 +3292,7 @@ var Q=M["index"];window.QRCodeLib=Q;window.qrMatrix=function(txt,ec){var q=new Q
 (function(){
 'use strict';
 /* ========= Agenda · données, dates, récurrences, .ics, sauvegarde ========= */
-const APP_VERSION='2.82.272';
+const APP_VERSION='2.82.273';
 /* Appli « Amicale » : même code, publiée aussi sur dam-cigogne.github.io/amicale/ (seul l'onglet du groupe). Mémoire séparée : préfixe agd-am- */
 const AMI=/\/amicale(\/|$)/.test(location.pathname)||/[?&]amicale=1/.test(location.search);
 const P=AMI?'agd-am-':'agd-';
@@ -3300,6 +3300,7 @@ const K={data:P+'data',set:P+'settings',meta:P+'meta',fired:P+'fired',ms:P+'ms'}
 const BACKUP_FILE=AMI?'amicale-sauvegarde.json':'agenda-sauvegarde.json';
 const ICS_FILE='agenda.ics';
 const CHANGELOG=[
+{v:'2.82.273',d:'07/12/2026',items:['🔧 Petites corrections']},
 {v:'2.82.272',d:'04/12/2026',items:['📷 Projection de la réunion : les photos jointes aux messages de la boîte à idées s’affichent sur la diapo de l’idée (sur l’écran relié, la projection plein écran et les deux écrans)']},
 {v:'2.82.271',d:'04/12/2026',items:['📽️ Projection : chaque idée de la boîte à idées et chaque sondage a sa propre diapo. 🎮 Sur le téléphone, sous la diapo affichée : boutons ✅ Faisable / 🛠 À améliorer / ❌ Infaisable et une zone pour noter l’avis de chacun','📅 Ordre du jour automatique : les repas, les événements avec inscrits et les ventes apparaissent aussi dans « Prochains événements » et « Retour sur le mois » (seuls les événements simples étaient repris)']},
 {v:'2.82.270',d:'04/12/2026',items:['⚡ <b>Ordre du jour automatique</b> : plus rien à faire. En ouvrant l’ordre du jour de la réunion, il se remplit tout seul avec les infos de l’appli, et il se <b>met à jour à chaque ouverture</b> jusqu’au jour de la réunion (nouveaux inscrits, tâches faites, nouveaux messages, sondages…). Un point que tu modifies (ou que la trésorière complète) n’est plus jamais remplacé ; un point supprimé ne revient pas.']},
@@ -17149,8 +17150,10 @@ let ODJ_RM={on:0,c:'',n:0,js:'',v:0,t:null,err:''};const ECR_A='ABCDEFGHJKMNPQRS
 async function ecrIds(c){const H=async x=>new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(x))),hx=b=>Array.from(b).slice(0,16).map(y=>y.toString(16).padStart(2,'0')).join('');const [i1,i2,k]=await Promise.all([H('agd-ecran-id:'+c),H('agd-ecran-pos:'+c),H('agd-ecran-key:'+c)]);return{id:hx(i1),pid:hx(i2),key:await crypto.subtle.importKey('raw',k,'AES-GCM',false,['encrypt'])}}
 async function ecrEnc(key,obj){const iv=crypto.getRandomValues(new Uint8Array(12)),c=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(JSON.stringify(obj)));return{iv:b64u(iv),c:b64u(c)}}
 function ecrK(c){let k='';try{k=localStorage.getItem('agd-ecr-k:'+c)||''}catch(e){}if(!k){k=b64u(crypto.getRandomValues(new Uint8Array(24)));try{localStorage.setItem('agd-ecr-k:'+c,k)}catch(e){}}return k}
-async function ecrPut(id,k,dd){const r=await fetch(famUrl()+'/pub/'+id,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({k,d:dd})});if(r.status===403)throw new Error('pris');if(!r.ok)throw new Error('http '+r.status)}
-const ecrUrl=()=>amPub()+'ecran.html'+amSrvQ();
+async function ecrPut(id,k,dd){const r=await fetch(ecrSrv()+'/pub/'+id,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({k,d:dd})});if(r.status===403)throw new Error('pris');if(!r.ok)throw new Error('http '+r.status)}
+/* 2.82.273 : écran de réunion. Asso malin passe par un relais commun (données chiffrées), pour que l’appli TV marche pour toutes les associations */
+const ECR_RELAY='',ecrSrv=()=>ECR_RELAY||famUrl();
+const ecrUrl=()=>amPub()+'ecran.html'+(ECR_RELAY?'':amSrvQ());
 function odjSlT(S_){const dv=document.createElement('div');dv.innerHTML=S_.join('');return [...dv.querySelectorAll('.odp-s')].map(x=>{const b=x.querySelector('.odp-ph b,h1,.odp-h3');return b?b.textContent.trim().slice(0,40):''})}
 function odjRmPanel(o,n){const P=(odjSlPts(o)[n]||[]);if(!P.length)return '';const a=amc()||{},id8=x=>String(x).replace(/[^a-z0-9]/gi,'').slice(-8);
  return '<div id="odj-rmx" style="max-height:42vh;overflow:auto;margin:0 0 .35rem;padding:.55rem .65rem;border-radius:16px;background:var(--card,#fff);box-shadow:0 10px 28px rgba(30,27,75,.25);border:2px solid #a78bfa">'+P.map(x=>{let cm=null;if(/^ac/.test(x.i)&&a.kB)cm=amItems('cm').find(it=>!it.del&&'ac'+id8(it.id)===x.i);const c=cm?amClN(amCmP(cm).cl):'';
@@ -17159,7 +17162,7 @@ function odjRmBar(){if(!ODJ_RM.on)return '';const o=odjGet(),S_=o?odjSlides(o):[
 function odjRmUpd(full){const b=document.getElementById(full?'odj-rmw':'odj-rm');if(!b)return;const t=document.createElement('div');t.innerHTML=odjRmBar();const nw=full?t.firstChild:t.querySelector('#odj-rm');if(nw)b.replaceWith(nw);else b.remove()}
 function odjRmCl(i,v){const a=amc(),id8=x=>String(x).replace(/[^a-z0-9]/gi,'').slice(-8),cm=amItems('cm').find(it=>!it.del&&'ac'+id8(it.id)===i);if(!cm)return;amCmQ(cm.id,v);try{odjLiveUp()}catch(e){}odjRender(1);odjRmSoon()}
 function odjRmSoon(){clearTimeout(ODJ_RM.t);ODJ_RM.t=setTimeout(()=>{odjRmSend().catch(()=>{})},350)}
-async function odjRmSend(off){if(!ODJ_RM.c||demo||!famUrl())return;const I=await ecrIds(ODJ_RM.c),k=ecrK(ODJ_RM.c);
+async function odjRmSend(off){if(!ODJ_RM.c||demo||!ecrSrv())return;const I=await ecrIds(ODJ_RM.c),k=ecrK(ODJ_RM.c);
  try{if(off){await ecrPut(I.pid,k,await ecrEnc(I.key,{on:0,t:Date.now()}));return}const o=odjGet();if(!o)return;const S_=odjSlides(o),js=JSON.stringify(S_);ODJ_RM.n=Math.max(0,Math.min(S_.length-1,ODJ_RM.n));
   if(js!==ODJ_RM.js){const PH=ODJ_RM.ph||(ODJ_RM.ph=new Set());for(const mm of js.matchAll(/data-cxph=\\"([^"\\]+)/g)){const pid=mm[1];if(PH.has(pid))continue;const u=await amCxPhGet(pid);if(!u)continue;const hh=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('agd-ecran-ph:'+ODJ_RM.c+':'+pid)))).slice(0,16).map(y=>y.toString(16).padStart(2,'0')).join('');await ecrPut(hh,k,await ecrEnc(I.key,{u}));PH.add(pid)}const v=Date.now();await ecrPut(I.id,k,await ecrEnc(I.key,{S:S_,ti:odjInfo(o).nm}));ODJ_RM.js=js;ODJ_RM.v=v}
   await ecrPut(I.pid,k,await ecrEnc(I.key,{v:ODJ_RM.v,n:ODJ_RM.n,on:1,t:Date.now()}));ODJ_RM.err=''}
@@ -17167,8 +17170,8 @@ async function odjRmSend(off){if(!ODJ_RM.c||demo||!famUrl())return;const I=await
  odjRmUpd()}
 function odjRmGo(dl){const o=odjGet();if(!o)return;const N=odjSlides(o).length;ODJ_RM.n=Math.max(0,Math.min(N-1,ODJ_RM.n+dl));odjRmUpd(1);odjRmSoon()}
 async function odjRm(){if(ODJ_RM.on){ODJ_RM.on=0;odjRmSend(true).catch(()=>{});odjRender(1);toast('🎮 Télécommande arrêtée : l’écran repasse en attente',3000);return}
- let last='';try{last=localStorage.getItem('agd-ecr-last')||''}catch(e){}const u=ecrUrl(),apk=FAM_URL_DEF&&famUrl()===FAM_URL_DEF?amPub()+'ecran.apk':'';
- const v=await amForm('🎮 Télécommande','<b>1.</b> Sur l’écran (ordinateur branché au projecteur, TV…), ouvre :<br><a href="'+esc(u)+'" target="_blank" rel="noopener" style="word-break:break-all">'+esc(u)+'</a>'+(apk?'<br>📺 Dongle Android TV : installe l’appli <a href="'+esc(apk)+'" target="_blank" rel="noopener">Amicale – Écran</a>.':'')+'<br><b>2.</b> Un code s’affiche sur l’écran : tape-le ici.<br><b>3.</b> Ton téléphone fait avancer l’écran (‹ ›) et tu prends tes notes sous chaque point.',[{k:'c',l:'Code affiché sur l’écran',v:last,ph:'ABCD-EFGH'}],'📺 Relier l’écran');
+ let last='';try{last=localStorage.getItem('agd-ecr-last')||''}catch(e){}const u=ecrUrl(),apk=(ECR_RELAY||(FAM_URL_DEF&&famUrl()===FAM_URL_DEF))?amPub()+'ecran.apk':'';
+ const v=await amForm('🎮 Télécommande','<b>1.</b> Sur l’écran (ordinateur branché au projecteur, TV…), ouvre :<br><a href="'+esc(u)+'" target="_blank" rel="noopener" style="word-break:break-all">'+esc(u)+'</a>'+(apk?'<br>📺 Dongle Android TV : installe l’appli <a href="'+esc(apk)+'" target="_blank" rel="noopener">'+(ECR_RELAY?'Asso malin':'Amicale')+' – Écran</a>.':'')+'<br><b>2.</b> Un code s’affiche sur l’écran : tape-le ici.<br><b>3.</b> Ton téléphone fait avancer l’écran (‹ ›) et tu prends tes notes sous chaque point.',[{k:'c',l:'Code affiché sur l’écran',v:last,ph:'ABCD-EFGH'}],'📺 Relier l’écran');
  if(!v)return;const c=String(v.c||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length!==8||[...c].some(x=>!ECR_A.includes(x))){toast('Code incorrect : 8 lettres et chiffres, comme sur l’écran',3500);return}
  try{localStorage.setItem('agd-ecr-last',c)}catch(e){}ODJ_RM={on:1,c,n:0,js:'',v:0,t:null,err:'',ph:new Set()};ODJ_NOTES=true;odjRender(1);await odjRmSend();if(!ODJ_RM.err)toast('📺 Écran relié ! ‹ › en bas pour avancer',4000)}
 
