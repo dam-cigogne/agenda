@@ -3300,7 +3300,7 @@ var Q=M["index"];window.QRCodeLib=Q;window.qrMatrix=function(txt,ec){var q=new Q
 (function(){
 'use strict';
 /* ========= Agenda · données, dates, récurrences, .ics, sauvegarde ========= */
-const APP_VERSION='2.82.281';
+const APP_VERSION='2.82.282';
 /* Appli « Amicale » : même code, publiée aussi sur dam-cigogne.github.io/amicale/ (seul l'onglet du groupe). Mémoire séparée : préfixe agd-am- */
 const AMI=/\/amicale(\/|$)/.test(location.pathname)||/[?&]amicale=1/.test(location.search);
 const P=AMI?'agd-am-':'agd-';
@@ -3308,6 +3308,7 @@ const K={data:P+'data',set:P+'settings',meta:P+'meta',fired:P+'fired',ms:P+'ms'}
 const BACKUP_FILE=AMI?'amicale-sauvegarde.json':'agenda-sauvegarde.json';
 const ICS_FILE='agenda.ics';
 const CHANGELOG=[
+{v:'2.82.282',d:'08/12/2026',items:['📦 <b>Stock : il se partage enfin entre les téléphones du bureau</b>. Les articles et leurs photos n’étaient gardés que sur le téléphone qui les avait créés ; ils arrivent maintenant chez tous les membres du bureau (ceux déjà créés aussi, après la mise à jour).']},
 {v:'2.82.281',d:'08/12/2026',items:['↩️ <b>Fini le retour à l’accueil par surprise</b> : après « ← Retour à l’appli » (formulaire, menu…) ou quand l’iPhone a fermé l’appli en arrière-plan, on revient sur le même événement, le même onglet et au même endroit de la page (pendant 20 minutes).']},
 {v:'2.82.280',d:'08/12/2026',items:['🖼 <b>Affiche en grand : la croix ✕ et les boutons répondent sur iPhone</b>.','🔄 <b>La fiche d’inscription s’affiche toujours dans sa dernière version</b> (liste déroulante des grades, sans enfants si l’événement est réglé ainsi) : le téléphone ne ressort plus une ancienne copie.']},
 {v:'2.82.279',d:'08/12/2026',items:['🧒 <b>Événement sans enfants</b> : bouton « 🧒 Enfants : oui » sur le QR d’inscription (et dans les réglages enfants). Sur « Non », la fiche d’inscription ne demande plus les enfants (renvoyer le nouveau lien ou la nouvelle affiche).','🎖 <b>Fiche d’inscription : le grade dans une liste déroulante</b>, plus simple que tous les boutons.','✉️ <b>Envoyer l’affiche avec une jolie phrase</b> : au moment d’envoyer, le message est écrit tout seul à partir de l’événement (ex. « En ce début d’année, l’Amicale … vous propose de tous vous réunir pour partager la galette des rois le mardi 12 janvier à 15 h – Atelier POD. »), suivi des liens. Tu peux le modifier avant d’envoyer ; ↺ remet le texte automatique.','🖼 <b>Affiche en grand pour bouger les éléments</b> : « ⛶ Agrandir l’affiche » (ou un appui long sur l’affiche) l’ouvre en plein écran. Tu fais glisser les éléments du doigt ; l’élément choisi a ses boutons ➖ ➕ (taille), ↺ ↻ (rotation) et Remettre. ✕ en haut pour revenir.']},
@@ -13818,7 +13819,7 @@ async function amPull(manual){
      continue}
     const mi=d.doc.match(/^i-([a-z0-9]{6,16})$/);
     if(mi){
-     if(P.t!=='it'||P.id!==mi[1]||!['tk','co','cq','ev','nt','ee','am','bs','bm','po','ad','ac','ag','cd','pv','an','lg','dl','id','aq','cx','cm','ch','rn','rv','cs','ab','cc','rp','rx','tp','nw','oj','sd'].includes(P.kind))continue;
+     if(P.t!=='it'||P.id!==mi[1]||!['tk','co','cq','ev','nt','ee','am','bs','bm','po','ad','ac','ag','cd','pv','an','lg','dl','id','aq','cx','cm','ch','rn','rv','cs','ab','cc','rp','rx','tp','nw','oj','sd','sk','sp'].includes(P.kind))continue;
      if(P.kind==='rp'&&!P.del){if(!/^rp[a-z0-9]{8}$/.test(P.id)||String(P.bd||'').length>12000)continue;try{JSON.parse(String(P.bd||'{}'))}catch(e){continue}}
      if(P.kind==='rx'&&!P.del){if(!/^rx[a-z0-9]{14}$/.test(P.id)||String(P.bd||'').length>2000)continue;try{JSON.parse(String(P.bd||'{}'))}catch(e){continue}}
      if(P.kind==='cc'&&!P.del){if(!/^cc[a-z0-9]{8}$/.test(P.id)||!/^[a-z0-9]{6,16}$/.test(String(P.pl||''))||String(P.bd||'').length>1000)continue}
@@ -13832,7 +13833,7 @@ async function amPull(manual){
      if(P.kind==='id'&&!P.del){if(String(P.bd||'').length>6000)continue;try{JSON.parse(String(P.bd||'{}'))}catch(e){continue}}
      if(P.kind==='dl'&&!P.del){if(x.z!=='a'||String(P.bd||'').length>2500)continue;try{JSON.parse(String(P.bd||'{}'))}catch(e){continue}}
      if(P.kind==='lg'&&!/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]{0,30000}$/.test(String(P.bd||''))&&!P.del)continue;
-     if(['nt','am','bs','bm','ad','ac','ag','cd','pv','tp'].includes(P.kind)&&x.z!=='b')continue;
+     if(['nt','am','bs','bm','ad','ac','ag','cd','pv','tp','sk','sp'].includes(P.kind)&&x.z!=='b')continue;
      if(P.kind==='ag'){if(String(P.bd||'').length>150000)continue;try{JSON.parse(String(P.bd||'{}'))}catch(e){continue}}
      if(P.kind==='ac'&&!/^[A-Za-z0-9+\/=]*$/.test(String(P.bd||'')))continue;
      if(P.kind==='po'){if(String(P.bd||'').length>400000)continue;try{JSON.parse(String(P.bd||'{}'))}catch(e){continue}}
