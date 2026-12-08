@@ -3302,7 +3302,7 @@ var Q=M["index"];window.QRCodeLib=Q;window.qrMatrix=function(txt,ec){var q=new Q
 (function(){
 'use strict';
 /* ========= Agenda · données, dates, récurrences, .ics, sauvegarde ========= */
-const APP_VERSION='2.82.298';
+const APP_VERSION='2.82.299';
 /* Appli « Amicale » : même code, publiée aussi sur dam-cigogne.github.io/amicale/ (seul l'onglet du groupe). Mémoire séparée : préfixe agd-am- */
 const AMI=/\/amicale(\/|$)/.test(location.pathname)||/[?&]amicale=1/.test(location.search);
 const P=AMI?'agd-am-':'agd-';
@@ -3310,6 +3310,7 @@ const K={data:P+'data',set:P+'settings',meta:P+'meta',fired:P+'fired',ms:P+'ms'}
 const BACKUP_FILE=AMI?'amicale-sauvegarde.json':'agenda-sauvegarde.json';
 const ICS_FILE='agenda.ics';
 const CHANGELOG=[
+{v:'2.82.299',d:'08/12/2026',items:['📇 <b>Carte de visite : lecture bien meilleure</b>. La photo est lue deux fois (à deux tailles) et les résultats sont réunis ; les petits carrés de couleur devant « Téléphone », « Mobile »… sont ignorés, et l’adresse est trouvée même si le code postal est mal lu. Astuce : photographie la carte de près, qu’elle remplisse l’écran.']},
 {v:'2.82.298',d:'08/12/2026',items:['🖼 <b>Une image par type</b> (🎧 DJ, 📸 photobooth, 🏰 structure gonflable, 🍽 traiteur, 🏛 mairie, 🔑 gérant de salle…) pour s’y retrouver d’un coup d’œil.','📇 <b>Carte de visite en photo</b> : « 📷 Photographier une carte de visite » (Prestataires ou Gestion / gérants). L’appli lit la carte et remplit la fiche : nom, prénom, société ou service, téléphone, mail, site, adresse ; le texte lu est gardé dans les notes. Tu vérifies et tu enregistres.','🏛 <b>Prestataires : onglet « Gestion / gérants »</b> pour noter la mairie, le gérant de salle, le commandement, la préfecture, la banque, l’assurance… (contact, service, téléphone, mail, adresse, horaires, notes). Appeler, SMS, mail et itinéraire d’un toucher ; ils peuvent aussi être importés dans un événement.']},
 {v:'2.82.297',d:'08/12/2026',items:['↕️ <b>Tâches : ranger dans l’ordre voulu</b> : appui long sur une tâche, fais-la glisser à sa place, lâche. L’ordre est gardé pour tout le bureau (les nouvelles tâches arrivent ensuite, par date).']},
 {v:'2.82.296',d:'08/12/2026',items:['📁 <b>Événements passés pliés</b> : la liste ne montre plus que ce qui arrive ; « ▸ Passés » s’ouvre d’un toucher (et reste ouvert si tu le laisses ouvert).']},
@@ -18769,25 +18770,24 @@ async function amPvForm(it,g0,pre){
 }
 
 /* 2.82.298 : carte de visite photographiée → la fiche se remplit toute seule (lecture du texte, internet nécessaire la 1re fois) */
-function amCardParse(txt){const L=String(txt||'').split(/\n+/).map(x=>x.replace(/[|]/g,' ').replace(/\s+/g,' ').trim()).filter(x=>x.length>1),all=L.join('\n'),o={};
+function amCardParse(txt){const L=[...new Set(String(txt||'').split(/\n+/).map(x=>x.replace(/[|■•●▪]/g,' ').replace(/\s+/g,' ').trim().replace(/^(?:[A-Z]{1,2}|[^\wÀ-ÿ]{1,3})\s+(?=[A-ZÀ-ÿ0-9])/,'').trim()).filter(x=>x.length>2&&/[A-Za-zÀ-ÿ0-9]{2}/.test(x)))],all=L.join('\n'),o={};
  const ml=all.match(/[\w.+-]+@[\w-]+(?:\.[\w-]+)+/);if(ml)o.ml=ml[0].toLowerCase();
- const T=[...all.replace(/[oO](?=\d)/g,'0').matchAll(/(?:\+33\s?\(?0?\)?\s?|0)[1-9](?:[\s.\-]?\d{2}){4}/g)].map(x=>x[0].replace(/[.\-]/g,' ').replace(/\s+/g,' ').trim());const mob=T.find(t=>/^(?:\+33\s?)?0?[67]/.test(t.replace(/\s/g,'')));if(T.length)o.tl=[...new Set([mob].concat(T).filter(Boolean))].slice(0,2).join(' / ');
+ const T=[...all.replace(/[oO](?=\d)/g,'0').replace(/[(\[{](?=\d\s?\d{2}[\s.]?\d{2})/g,'0').matchAll(/(?:\+33\s?\(?0?\)?\s?|0)[1-9](?:[\s.\-]?\d{2}){4}/g)].map(x=>x[0].replace(/[.\-]/g,' ').replace(/\s+/g,' ').trim());const mob=T.find(t=>/^(?:\+33\s?)?0?[67]/.test(t.replace(/\s/g,'')));if(T.length)o.tl=[...new Set([mob].concat(T).filter(Boolean))].slice(0,2).join(' / ');
  const ws=all.match(/(?:https?:\/\/)?(?:www\.)[\w-]+(?:\.[\w-]+)+[^\s,]*/i)||all.match(/\b[\w-]+\.(?:fr|com|org|net|eu)\b(?!@)/i);if(ws&&!(o.ml&&o.ml.endsWith(ws[0].toLowerCase().replace(/^www\./,''))&&!/www/i.test(ws[0])))o.ws=ws[0].toLowerCase();
- const used=new Set();const pc=L.findIndex(x=>/\b\d{5}\b/.test(x)&&!/@/.test(x)&&!/(?:\d{2}[\s.]){4}/.test(x));if(pc>=0){const prev=pc>0&&/^\d{1,4}\s?(?:bis|ter)?[,\s]+\S/i.test(L[pc-1])?L[pc-1]+', ':'';o.ad=(prev+L[pc]).slice(0,160);used.add(pc);if(prev)used.add(pc-1)}
+ const used=new Set();const KW=/\b(avenue|rue|boulevard|bd|chemin|route|all[ée]e|place|impasse|quai|cours|lotissement|zone|za|zi|bp)\b/i;let pc=L.findIndex(x=>KW.test(x)&&!/@/.test(x));if(pc<0)pc=L.findIndex(x=>/\b\d{5}\s+[A-Za-zÀ-ÿ]{3,}/.test(x)&&!/@/.test(x)&&!/(?:\d{2}[\s.]){4}/.test(x));if(pc>=0)L[pc]=L[pc].replace(/^.*?(?=\d{0,4}\s?(?:bis|ter)?\s?\b(avenue|rue|boulevard|bd|chemin|route|all[ée]e|place|impasse|quai|cours)\b)/i,'');if(pc>=0){const prev=pc>0&&/^\d{1,4}\s?(?:bis|ter)?[,\s]+\S/i.test(L[pc-1])?L[pc-1]+', ':'';const nx=!/\b\d{5}\b/.test(L[pc])&&L[pc+1]&&/\b\d{5}\s+[A-Za-zÀ-ÿ]{2,}/.test(L[pc+1])&&!/@/.test(L[pc+1])?', '+L[pc+1]:'';o.ad=(prev+L[pc]+nx).slice(0,160);used.add(pc);if(prev)used.add(pc-1);if(nx)used.add(pc+1)}
  L.forEach((x,i)=>{if(/@|www\.|https?:/i.test(x)||/(?:\d{2}[\s.]?){4}\d{2}/.test(x)||/^(t[ée]l|tel|fax|mob|port|mail|e-mail)\b/i.test(x))used.add(i)});
  const R=L.map((x,i)=>[x,i]).filter(([x,i])=>!used.has(i)&&!/\d{3,}/.test(x));
  const fn=R.find(([x])=>/(directeur|directrice|responsable|g[ée]rant|maire|adjoint|chef|charg[ée]|secr[ée]taire|pr[ée]sident|commercial|conseill|manager|service|assistant|technicien|coordinat)/i.test(x));if(fn){o.so=fn[0].slice(0,60);used.add(fn[1])}
  const isName=x=>/^[A-Za-zÀ-ÿ'’\-]+(?:\s[A-Za-zÀ-ÿ'’\-]+){1,2}$/.test(x)&&!/(mairie|ville|commune|sarl|sas|soci[ée]t[ée]|association|services?|groupe|traiteur|location|salle|club|agence|cabinet|banque|assurance)/i.test(x);
- const nm=R.find(([x,i])=>!used.has(i)&&isName(x));if(nm){used.add(nm[1]);const w=nm[0].split(' '),up=w.filter(t=>t.length>1&&t===t.toUpperCase());if(up.length&&up.length<w.length){o.nm=up.join(' ');o.pn=w.filter(t=>!up.includes(t)).join(' ')}else{o.pn=w[0];o.nm=w.slice(1).join(' ')}}
- const co=R.find(([x,i])=>!used.has(i)&&/(mairie|ville|commune|sarl|sas|eurl|soci[ée]t[ée]|association|groupe|traiteur|location|salle|club|agence|cabinet|banque|assurance|base|commandement)/i.test(x))||R.find(([x,i])=>!used.has(i)&&x.length>2);
+ const isPN=x=>/^[A-ZÀ-Ý][a-zà-ÿ]+(?:-[A-ZÀ-Ý][a-zà-ÿ]+)?\s+[A-ZÀ-Ý][A-ZÀ-Ý'’\-]+(?:\s[A-ZÀ-Ý][A-ZÀ-Ý'’\-]+)?$/.test(x)||/^[A-ZÀ-Ý][A-ZÀ-Ý'’\-]+\s+[A-ZÀ-Ý][a-zà-ÿ]+(?:-[A-ZÀ-Ý][a-zà-ÿ]+)?$/.test(x);
+ const nm=R.find(([x,i])=>!used.has(i)&&isPN(x))||R.find(([x,i])=>!used.has(i)&&isName(x)&&/[a-zà-ÿ]/.test(x));if(nm){used.add(nm[1]);const w=nm[0].split(' '),up=w.filter(t=>t.length>1&&t===t.toUpperCase());if(up.length&&up.length<w.length){o.nm=up.join(' ');o.pn=w.filter(t=>!up.includes(t)).join(' ')}else{o.pn=w[0];o.nm=w.slice(1).join(' ')}}
+ const co=R.find(([x,i])=>!used.has(i)&&/(mairie|ville|commune|municipal|sarl|sas|eurl|soci[ée]t[ée]|association|groupe|traiteur|location|salle|club|agence|cabinet|banque|assurance|base|commandement)/i.test(x));
  o.tx=(co?co[0]:[o.pn,o.nm].filter(Boolean).join(' ')).slice(0,80);if(co&&!o.so&&/(sarl|sas|eurl|soci[ée]t[ée])/i.test(co[0]))o.so=co[0].slice(0,60);
  o.no=('📇 Texte lu sur la carte :\n'+L.join('\n')).slice(0,600);return o}
 async function amPvScan(f,G){toast('📇 Lecture de la carte… (quelques secondes)',9000);
  try{const u=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(f)});
-  const im=await loadImg(u),k=Math.min(2.5,1800/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
-  const g=c.getContext('2d');g.drawImage(im,0,0,c.width,c.height);const D=g.getImageData(0,0,c.width,c.height),dd=D.data;for(let i=0;i<dd.length;i+=4){const y=.3*dd[i]+.59*dd[i+1]+.11*dd[i+2];dd[i]=dd[i+1]=dd[i+2]=y}g.putImageData(D,0,0);
-  await loadOcr();const w=await Tesseract.createWorker('fra');const R=await w.recognize(c);try{await w.terminate()}catch(x){}
-  const txt=R&&R.data&&R.data.text||'';if(!txt.trim()){toast('Rien de lisible sur la photo : reprends-la de plus près, bien éclairée',4500);return}
+  const im=await loadImg(u),cv=M=>{const k=Math.min(3,M/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);const g=c.getContext('2d');g.drawImage(im,0,0,c.width,c.height);const D=g.getImageData(0,0,c.width,c.height),dd=D.data;for(let i=0;i<dd.length;i+=4){const y=.3*dd[i]+.59*dd[i+1]+.11*dd[i+2];dd[i]=dd[i+1]=dd[i+2]=y}g.putImageData(D,0,0);return c};
+  await loadOcr();const w=await Tesseract.createWorker('fra');let txt='';for(const M of [1800,2400]){try{const R=await w.recognize(cv(M));txt+='\n'+((R&&R.data&&R.data.text)||'')}catch(x){}}try{await w.terminate()}catch(x){}if(!txt.trim()){toast('Rien de lisible sur la photo : reprends-la de plus près, bien éclairée',4500);return}
   const pre=amCardParse(txt);toast('📇 Carte lue : vérifie la fiche puis enregistre',3000);const o=await amPvForm(null,G,pre);if(o)render()}
  catch(e){toast('Lecture impossible : '+(e&&e.message||'erreur')+' (internet nécessaire)',5000)}}
 document.addEventListener('change',e=>{const t=e.target;if(t&&t.id==='pv-scan'&&t.files&&t.files[0]){const f=t.files[0],G=t.dataset.g==='1';t.value='';amPvScan(f,G)}});
