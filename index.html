@@ -3302,7 +3302,7 @@ var Q=M["index"];window.QRCodeLib=Q;window.qrMatrix=function(txt,ec){var q=new Q
 (function(){
 'use strict';
 /* ========= Agenda · données, dates, récurrences, .ics, sauvegarde ========= */
-const APP_VERSION='2.82.303';
+const APP_VERSION='2.82.304';
 /* Appli « Amicale » : même code, publiée aussi sur dam-cigogne.github.io/amicale/ (seul l'onglet du groupe). Mémoire séparée : préfixe agd-am- */
 const AMI=/\/amicale(\/|$)/.test(location.pathname)||/[?&]amicale=1/.test(location.search);
 const P=AMI?'agd-am-':'agd-';
@@ -3310,6 +3310,7 @@ const K={data:P+'data',set:P+'settings',meta:P+'meta',fired:P+'fired',ms:P+'ms'}
 const BACKUP_FILE=AMI?'amicale-sauvegarde.json':'agenda-sauvegarde.json';
 const ICS_FILE='agenda.ics';
 const CHANGELOG=[
+{v:'2.82.304',d:'08/12/2026',items:['🖨 <b>Bulletins signés : un seul PDF léger</b> pour les imprimer ou se les envoyer par mail (au lieu d’un ZIP de 38 Mo). Triés par nom, coupés en parties de moins de 18 Mo si besoin ; chaque partie s’envoie d’un toucher (Mail, Imprimer, Fichiers). Le ZIP « un PDF par personne » reste disponible.']},
 {v:'2.82.303',d:'08/12/2026',items:['🎁 <b>Filtres du cadeau de l’année</b> dans « Filtrer et trier » : « à remettre (éligibles) » = inscrits avant la date limite et pas encore reçu ; « 🚫 Pas éligibles » = inscrits après la date. Avec export Excel et badges comme les autres filtres.','🎁 Dans « Cadeaux de l’amicale », trois raccourcis avec leur nombre : « À remettre », « Reçu », « Pas éligibles » ouvrent directement la liste filtrée.']},
 {v:'2.82.302',d:'08/12/2026',items:['🔧 <b>« Filtrer et trier » s’ouvre de nouveau</b> dans la liste des '+'amicalistes (le nouveau filtre « Bulletin à signer » le bloquait).']},
 {v:'2.82.301',d:'08/12/2026',items:['📝 <b>Prestataires et gestion : la note s’affiche dans la liste</b>, sous le nom (3 lignes, sur fond jaune), sans avoir à ouvrir la fiche.']},
@@ -18254,11 +18255,23 @@ function amBsDropFor(ids){const a=amc();if(!a||!a.kB)return 0;const S0=new Set(i
 let BS_OC=0;function amBsOrphanClean(){const a=amc();if(!a||!a.kB||BS_OC>Date.now()-60000)return;BS_OC=Date.now();const it=a.it||{};
  const ids=[...new Set(Object.values(it).filter(i=>i&&i.kind==='bs'&&!i.del&&i.w&&(!it[i.w]||it[i.w].del)&&it[i.w]).map(i=>i.w))];
  if(ids.length&&amBsDropFor(ids)){amSave();setTimeout(()=>amFlush(),50)}}
+/* 2.82.304 : tous les bulletins signés dans UN PDF léger, prêt à imprimer ou à envoyer par mail (coupé en parties si besoin) */
+async function amBsOnePdf(L){const a=amc();if(!a)return;const LIM=17e6,parts=[[]];let sz=0,k=0,nb=0;
+ const shrink=async pg=>{const u=URL.createObjectURL(new Blob([pg.jpg],{type:'image/jpeg'}));try{const im=await loadImg(u),W=Math.min(1240,pg.w),H=Math.round(pg.h*W/pg.w),c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,W,H);g.drawImage(im,0,0,W,H);const bin=atob(c.toDataURL('image/jpeg',0.6).split(',')[1]),j=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)j[i]=bin.charCodeAt(i);return {jpg:j,w:W,h:H,a3:pg.a3}}finally{URL.revokeObjectURL(u)}};
+ const S0=L.slice().sort((x,y)=>{const mx=a.it[x.w],my=a.it[y.w];return String(mx?mx.tx:x.tx).localeCompare(String(my?my.tx:y.tx),'fr')});
+ try{for(const bi of S0){k++;toast('Bulletin '+k+'/'+S0.length+'…',60000);const html=amBsHtml(bi.w);if(!html)continue;const P=await amPdfPages(html);const Q=[];for(const pg of P)Q.push(await shrink(pg));const t=Q.reduce((x,q)=>x+q.jpg.length,0);if(sz+t>LIM&&parts[parts.length-1].length){parts.push([]);sz=0}parts[parts.length-1].push(...Q);sz+=t;nb++}}
+ catch(e){toast('Création impossible : '+(e&&e.message||'erreur'),6000);return}
+ if(!nb){toast('Aucun bulletin à mettre dans le PDF',3000);return}
+ const F=parts.filter(x=>x.length).map((pg,i,A)=>new File([pdfFromJpegs(pg)],'bulletins-'+today()+(A.length>1?'-partie'+(i+1):'')+'.pdf',{type:'application/pdf'}));toast('✅ PDF prêt',2000);
+ for(;;){const r=await ask({title:'🖨 Bulletins signés : PDF prêt',html:'<p style="margin:.2rem 0 .5rem">'+nb+' bulletin'+(nb>1?'s':'')+', triés par nom'+(F.length>1?', en '+F.length+' parties pour passer par mail (moins de 18 Mo chacune)':'')+'. Touche un fichier : choisis <b>Mail</b> pour te l’envoyer, ou <b>Imprimer</b> / <b>Enregistrer dans Fichiers</b>.</p>',btns:F.map((f,i)=>({label:'📤 '+(F.length>1?'Partie '+(i+1)+' · ':'')+(f.size/1048576).toFixed(1).replace('.',',')+' Mo',value:'f'+i,cls:i?'':'pri'})).concat([{label:'Fermer',value:null}])});
+  if(!r)return;const f=F[+r.slice(1)];if(!f)return;
+  try{if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],title:f.name});else await amSaveBlob(f,f.name,'application/pdf')}catch(e){if(!(e&&e.name==='AbortError'))await amSaveBlob(f,f.name,'application/pdf')}}}
 async function amBsArchive(){
  const a=amc();if(!a||!a.apriv)return;
  const L=amBsLive();
  if(!L.length){toast('Aucun bulletin à archiver',3000);return}
- const r=await ask({title:'🗄 Archiver les bulletins signés',text:L.length+' bulletin'+(L.length>1?'s':'')+' signé'+(L.length>1?'s':'')+'. L’appli fabrique un PDF par personne (nommé NOM-Prénom) dans un seul fichier ZIP à ranger où tu veux. Ensuite tu pourras les supprimer de l’appli pour libérer la place : les fiches des amicalistes restent.',btns:[{label:'Créer le ZIP',value:'y',cls:'pri'},{label:'Annuler',value:null}]});
+ const r=await ask({title:'🗄 Archiver les bulletins signés',text:L.length+' bulletin'+(L.length>1?'s':'')+' signé'+(L.length>1?'s':'')+'. L’appli fabrique un PDF par personne (nommé NOM-Prénom) dans un seul fichier ZIP à ranger où tu veux. Ensuite tu pourras les supprimer de l’appli pour libérer la place : les fiches des amicalistes restent.',btns:[{label:'🖨 Un seul PDF léger (imprimer / mail)',value:'p',cls:'pri'},{label:'🗄 Créer le ZIP (un PDF par personne)',value:'y'},{label:'Annuler',value:null}]});
+ if(r==='p')return amBsOnePdf(L);
  if(r!=='y')return;
  const files=[],used={};let k=0;
  try{
