@@ -3292,7 +3292,7 @@ var Q=M["index"];window.QRCodeLib=Q;window.qrMatrix=function(txt,ec){var q=new Q
 (function(){
 'use strict';
 /* ========= Agenda · données, dates, récurrences, .ics, sauvegarde ========= */
-const APP_VERSION='2.82.273';
+const APP_VERSION='2.82.274';
 /* Appli « Amicale » : même code, publiée aussi sur dam-cigogne.github.io/amicale/ (seul l'onglet du groupe). Mémoire séparée : préfixe agd-am- */
 const AMI=/\/amicale(\/|$)/.test(location.pathname)||/[?&]amicale=1/.test(location.search);
 const P=AMI?'agd-am-':'agd-';
@@ -3300,6 +3300,7 @@ const K={data:P+'data',set:P+'settings',meta:P+'meta',fired:P+'fired',ms:P+'ms'}
 const BACKUP_FILE=AMI?'amicale-sauvegarde.json':'agenda-sauvegarde.json';
 const ICS_FILE='agenda.ics';
 const CHANGELOG=[
+{v:'2.82.274',d:'08/12/2026',items:['🏆 Challenge : un membre qui a mis un autre nom dans son téléphone (ex. « sand » pour « Sand ») est bien reconnu : sa photo s’affiche et ses points sont regroupés']},
 {v:'2.82.273',d:'07/12/2026',items:['🔧 Petites corrections']},
 {v:'2.82.272',d:'04/12/2026',items:['📷 Projection de la réunion : les photos jointes aux messages de la boîte à idées s’affichent sur la diapo de l’idée (sur l’écran relié, la projection plein écran et les deux écrans)']},
 {v:'2.82.271',d:'04/12/2026',items:['📽️ Projection : chaque idée de la boîte à idées et chaque sondage a sa propre diapo. 🎮 Sur le téléphone, sous la diapo affichée : boutons ✅ Faisable / 🛠 À améliorer / ❌ Infaisable et une zone pour noter l’avis de chacun','📅 Ordre du jour automatique : les repas, les événements avec inscrits et les ventes apparaissent aussi dans « Prochains événements » et « Retour sur le mois » (seuls les événements simples étaient repris)']},
@@ -20249,7 +20250,7 @@ const chShift=(m,n)=>{const d=new Date(+m.slice(0,4),+m.slice(5,7)-1+n,1);return
 const chZt=m=>{const a=amc(),it=a&&a.it&&a.it['chz'+String(m).replace('-','')];if(!it||it.del)return 0;const o=amIdP(it);return +o.z>0?+o.z:0};
 function chScores(m){
  const a=amc(),D={},zt=chZt(m),t0=Math.max(zt,new Date(+m.slice(0,4),+m.slice(5,7)-1,1).getTime()),t1=new Date(+m.slice(0,4),+m.slice(5,7),1).getTime(),W={a:3,x:2,m:1,u:0,d:0};
- const P=amList(),pf=nm=>{const k=norm(nm);let r=P.find(p=>p.n===nm)||P.find(p=>norm(p.n)===k);if(r)return r;const tk=k.split(' ').filter(x=>x.length>1);if(!tk.length)return null;const sb=P.filter(p=>{const t=norm(p.n).split(' ');return tk.every(x=>t.includes(x))});return sb.length===1?sb[0]:null};
+ const P=amList(),pf=nm=>{const k=norm(nm);let r=P.find(p=>p.n===nm)||P.find(p=>norm(p.n)===k)||P.find(p=>p.sn&&norm(p.sn)===k);if(r)return r;const tk=k.split(' ').filter(x=>x.length>1);if(!tk.length)return null;const sb=P.filter(p=>{const t=norm(p.n+' '+(p.sn||'')).split(' ');return tk.every(x=>t.includes(x))});if(sb.length===1)return sb[0];/* 2.82.274 : « sand » retrouve « Sandrine » / « Sand » (début de prénom ou surnom), si un seul membre correspond */const sp=P.filter(p=>{const t=norm(p.n+' '+(p.sn||'')).split(' ');return tk.every(x=>x.length>2&&t.some(y=>y.startsWith(x)))});return sp.length===1?sp[0]:null};
  /* un même membre renommé (« Damien » puis « ADC VERGEAU Damien ») n'est compté qu'une fois */
  const X={},add=(by,t,w,cat)=>{if(!by||!w)return;const p=pf(by),nm=p?p.n:by,dk=new Date(t).toISOString().slice(0,10),o=D[nm]||(D[nm]={});o[dk]=Math.min(30,(o[dk]||0)+w);const q=X[nm]||(X[nm]={}),c=q[cat||'Autres']||(q[cat||'Autres']=[0,0]);c[0]++;c[1]+=w};
  Object.values((a&&a.it)||{}).forEach(i=>{if(!i||!i.by||!AM_KL[i.kind]||i.prg)return;
