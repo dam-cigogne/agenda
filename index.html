@@ -3300,7 +3300,7 @@ var Q=M["index"];window.QRCodeLib=Q;window.qrMatrix=function(txt,ec){var q=new Q
 (function(){
 'use strict';
 /* ========= Agenda · données, dates, récurrences, .ics, sauvegarde ========= */
-const APP_VERSION='2.82.287';
+const APP_VERSION='2.82.288';
 /* Appli « Amicale » : même code, publiée aussi sur dam-cigogne.github.io/amicale/ (seul l'onglet du groupe). Mémoire séparée : préfixe agd-am- */
 const AMI=/\/amicale(\/|$)/.test(location.pathname)||/[?&]amicale=1/.test(location.search);
 const P=AMI?'agd-am-':'agd-';
@@ -3308,6 +3308,7 @@ const K={data:P+'data',set:P+'settings',meta:P+'meta',fired:P+'fired',ms:P+'ms'}
 const BACKUP_FILE=AMI?'amicale-sauvegarde.json':'agenda-sauvegarde.json';
 const ICS_FILE='agenda.ics';
 const CHANGELOG=[
+{v:'2.82.288',d:'08/12/2026',items:['👧👦 <b>Naissance fille / garçon</b> : deux cadeaux séparés (« Naissance fille – coffret naissance », « Naissance garçon – coffret naissance »), chacun avec son article de stock en un geste (« Cadeau naissance fille », « Cadeau naissance garçon »), déjà reliés : le bon stock descend quand on remet le cadeau, et le compteur de chaque type montre combien ont été donnés.']},
 {v:'2.82.287',d:'08/12/2026',items:['🎁 <b>Nouveau cadeau : « Pour qui ? »</b> demande d’abord : un '+'amicaliste, un non-amicaliste, ou une autre personne (on écrit son nom). La liste ne montre ensuite que les bonnes personnes.']},
 {v:'2.82.286',d:'08/12/2026',items:['🎁 <b>Les cadeaux dans la fiche '+'amicaliste</b> : une partie « 🎁 Cadeaux » regroupe le Coffret de l’année et chaque cadeau de la personne (⏳ à donner / ✅ remis, d’un toucher), plus « ➕ Ajouter un cadeau » avec tous vos types. Le stock relié descend tout seul quand on passe à « Remis ».']},
 {v:'2.82.285',d:'08/12/2026',items:['✏️ <b>Stock : « Mes modèles »</b> : ajoute ce que tu veux à « Ajouter en un geste » (nom, emoji, catégorie, tailles, lien avec les patchs ou les cadeaux), ou retire les modèles inutiles. Réglé pour tout le bureau.','👶 <b>Stock : « Cadeau naissance » en un geste</b>. Il est relié tout seul aux cadeaux « Naissance » de l’Administratif (−1 quand on en remet un) ; « Cadeau départ » est relié de la même façon aux cadeaux « Départ ».']},
@@ -18545,7 +18546,7 @@ function amK8Sync(eid){const a=amc(),it=a&&a.it&&a.it[eid];if(!it||!it.cdk||!a.k
   if(got&&o.k8!=='1'){amItemSave(Object.assign({},m,{o:Object.assign({},o,{k8:'1',k8e:eid})}));n++}
   else if(!got&&o.k8==='1'&&o.k8e===eid){const z=Object.assign({},o);z.k8='';delete z.k8e;amItemSave(Object.assign({},m,{o:z}));n--}});
  if(n>0)toast('🎁 '+amK8L()+' : noté reçu dans la fiche',2000)}
-const AM_CD0=['Naissance – coffret naissance','Mariage – carte cadeau','Départ (mutation) – cadeau de départ','Décès d’un proche – carte','Hospitalisation – correspondance','Promotion'];
+const AM_CD0=['Naissance fille – coffret naissance','Naissance garçon – coffret naissance','Mariage – carte cadeau','Départ (mutation) – cadeau de départ','Décès d’un proche – carte','Hospitalisation – correspondance','Promotion'];
 let AMC_CDF='';
 const amCdAll=()=>amItems('cd').sort((p,q)=>(p.x?1:0)-(q.x?1:0)||String(q.d||'').localeCompare(String(p.d||'')));
 const amCdOf=id=>amItems('cd').filter(c=>c.w===id);
@@ -20424,7 +20425,7 @@ function chFreeze(){
 const SK_CAT=[['pt','🧵 Patchs'],['pu','🎖 Pucelles / insignes'],['vt','👕 Vêtements'],['go','☕ Goodies'],['cx','🎁 Cadeaux'],['ba','🍺 Bar'],['ma','🧰 Matériel'],['au','📦 Autre']],skCi=c=>(SK_CAT.find(x=>x[0]===c)||SK_CAT.find(x=>x[0]==='au'));
 /* 2.82.283 : articles par taille (t-shirts, vestes…) et modèles prêts à ajouter */
 const SK_TL=['XS','S','M','L','XL','XXL','3XL','4XL'],SK_TL0=['S','M','L','XL','XXL'];
-const SK_PRE=[['T-shirt tradition','vt',1,'👕'],['Veste','vt',1,'🧥'],['Mug','go',0,'☕'],['Cadeau départ','cx',0,'🎁','cd:Départ (mutation) – cadeau de départ'],['Cadeau naissance','cx',0,'👶','cd:Naissance – coffret naissance']];
+const SK_PRE=[['T-shirt tradition','vt',1,'👕'],['Veste','vt',1,'🧥'],['Mug','go',0,'☕'],['Cadeau départ','cx',0,'🎁','cd:Départ (mutation) – cadeau de départ'],['Cadeau naissance fille','cx',0,'👧','cd:Naissance fille – coffret naissance'],['Cadeau naissance garçon','cx',0,'👦','cd:Naissance garçon – coffret naissance']];
 /* 2.82.285 : la liste « Ajouter en un geste » se règle pour tout le bureau : on ajoute ses propres modèles, on retire ceux dont on ne veut pas */
 const amSkPreL=()=>{const v=amVoc(),hid=Array.isArray(v.skh)?v.skh:[],cu=Array.isArray(v.skp)?v.skp:[];return SK_PRE.filter(x=>!hid.includes(x[0])).concat(cu.filter(x=>Array.isArray(x)&&x[0]).map(x=>[String(x[0]).slice(0,40),SK_CAT.some(c=>c[0]===x[1])?x[1]:'au',x[2]?1:0,String(x[3]||'').trim().slice(0,8)||skCi(x[1])[1].split(' ')[0],/^(pt|k8|cd:.{1,80})$/.test(String(x[4]||''))?String(x[4]):'',1]))};
 const amSkTl=o=>SK_TL.filter(t=>o&&o.tl&&Object.prototype.hasOwnProperty.call(o.tl,t));
