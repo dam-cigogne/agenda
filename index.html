@@ -3300,7 +3300,7 @@ var Q=M["index"];window.QRCodeLib=Q;window.qrMatrix=function(txt,ec){var q=new Q
 (function(){
 'use strict';
 /* ========= Agenda · données, dates, récurrences, .ics, sauvegarde ========= */
-const APP_VERSION='2.82.284';
+const APP_VERSION='2.82.285';
 /* Appli « Amicale » : même code, publiée aussi sur dam-cigogne.github.io/amicale/ (seul l'onglet du groupe). Mémoire séparée : préfixe agd-am- */
 const AMI=/\/amicale(\/|$)/.test(location.pathname)||/[?&]amicale=1/.test(location.search);
 const P=AMI?'agd-am-':'agd-';
@@ -3308,6 +3308,7 @@ const K={data:P+'data',set:P+'settings',meta:P+'meta',fired:P+'fired',ms:P+'ms'}
 const BACKUP_FILE=AMI?'amicale-sauvegarde.json':'agenda-sauvegarde.json';
 const ICS_FILE='agenda.ics';
 const CHANGELOG=[
+{v:'2.82.285',d:'08/12/2026',items:['👶 <b>Stock : « Cadeau naissance » en un geste</b>. Il est relié tout seul aux cadeaux « Naissance » de l’Administratif (−1 quand on en remet un) ; « Cadeau départ » est relié de la même façon aux cadeaux « Départ ».']},
 {v:'2.82.284',d:'08/12/2026',items:['🔗 <b>Stock relié</b> : un article peut descendre tout seul de 1 quand un patch est remis, quand le cadeau de l’année (ex. Coffret 8 ans) est remis, ou quand un cadeau de l’Administratif (naissance, départ…) est marqué remis. Si on décoche, il remonte de 1. Réglage dans l’article (« Le stock descend tout seul quand… ») ou directement dans la fiche cadeau (« Pris dans le stock »).']},
 {v:'2.82.283',d:'08/12/2026',items:['👕 <b>Stock par taille</b> : un article peut avoir ses tailles (XS → 4XL), avec le nombre pour chacune ; + et − demandent la taille, l’inventaire et la fiche imprimée les détaillent.','📷 <b>Stock : « Prendre une photo » ouvre bien l’appareil photo</b> sur iPhone (et « Galerie » pour une photo déjà prise).','⚡ <b>Ajouter en un geste</b> : T-shirt tradition et Veste (avec tailles), Mug, Cadeau départ. Nouvelles catégories 👕 Vêtements et 🎁 Cadeaux.']},
 {v:'2.82.282',d:'08/12/2026',items:['📦 <b>Stock : il se partage enfin entre les téléphones du bureau</b>. Les articles et leurs photos n’étaient gardés que sur le téléphone qui les avait créés ; ils arrivent maintenant chez tous les membres du bureau (ceux déjà créés aussi, après la mise à jour).']},
@@ -20408,7 +20409,7 @@ function chFreeze(){
 const SK_CAT=[['pt','🧵 Patchs'],['pu','🎖 Pucelles / insignes'],['vt','👕 Vêtements'],['go','☕ Goodies'],['cx','🎁 Cadeaux'],['ba','🍺 Bar'],['ma','🧰 Matériel'],['au','📦 Autre']],skCi=c=>(SK_CAT.find(x=>x[0]===c)||SK_CAT.find(x=>x[0]==='au'));
 /* 2.82.283 : articles par taille (t-shirts, vestes…) et modèles prêts à ajouter */
 const SK_TL=['XS','S','M','L','XL','XXL','3XL','4XL'],SK_TL0=['S','M','L','XL','XXL'];
-const SK_PRE=[['T-shirt tradition','vt',1,'👕'],['Veste','vt',1,'🧥'],['Mug','go',0,'☕'],['Cadeau départ','cx',0,'🎁']];
+const SK_PRE=[['T-shirt tradition','vt',1,'👕'],['Veste','vt',1,'🧥'],['Mug','go',0,'☕'],['Cadeau départ','cx',0,'🎁','cd:Départ (mutation) – cadeau de départ'],['Cadeau naissance','cx',0,'👶','cd:Naissance – coffret naissance']];
 const amSkTl=o=>SK_TL.filter(t=>o&&o.tl&&Object.prototype.hasOwnProperty.call(o.tl,t));
 let SK_F='';
 const amSks=()=>amItems('sk').filter(i=>!i.del).sort((x,y)=>String(x.tx).localeCompare(String(y.tx),'fr'));
@@ -20467,7 +20468,7 @@ async function amSkTlEd(id){const a=amc(),it=a&&a.it[id];if(!it)return;const o=a
  const mv=o.mv.slice(),by=String(a.me.n||'').slice(0,30);SK_TL.forEach(t=>{const d0=(tl[t]||0)-(o.tl[t]||0);if(d0)mv.push({t:Date.now(),n:d0,by,c:t+' · comptage'})});o.tl=tl;o.q=Object.values(tl).reduce((x,y)=>x+y,0);o.mv=mv.slice(-30);amSkPut(it,o);render();toast('📏 '+it.tx+' : '+o.q+' en stock',2500)}
 /* modèle prêt : T-shirt tradition, Veste, Mug, Cadeau départ */
 async function amSkPre(k){const a=amc(),x=SK_PRE[k];if(!a||!a.kB||!x)return;const ex=amSks().find(it=>norm(it.tx)===norm(x[0]));if(ex){await amSkEdit(ex.id);return}
- const o={q:0,s:0,p:'',pa:'',c:x[1],e:'',lk:'',mv:[]};if(x[2]){o.tl={};SK_TL0.forEach(t=>o.tl[t]=0)}const id=amId();amItemSave({id,kind:'sk',x:0,z:'b',tx:x[0],d:'',w:'',qt:'',tm:'',pl:'',bd:JSON.stringify(o)});render();
+ const o={q:0,s:0,p:'',pa:'',c:x[1],e:'',lk:'',mv:[]};/* 2.82.285 : un cadeau prêt se relie tout seul à son type de cadeau de l’Administratif (s’il n’est pas déjà relié) */if(x[4]&&!amSkLkOf(x[4]))o.lk=x[4];if(x[2]){o.tl={};SK_TL0.forEach(t=>o.tl[t]=0)}const id=amId();amItemSave({id,kind:'sk',x:0,z:'b',tx:x[0],d:'',w:'',qt:'',tm:'',pl:'',bd:JSON.stringify(o)});render();
  if(x[2])await amSkTlEd(id);else await amSkEdit(id)}
 function amSkPhSave(id,u){const a=amc();if(!a)return;const pid='sp'+String(id).slice(-20),pv=a.it[pid];if(!u&&!pv)return;amItemSave(Object.assign({},pv||{id:pid,kind:'sp',x:0,z:'b',tx:'Photo de stock',d:'',w:'',qt:'',tm:'',pl:''},{bd:u||'',del:u?0:1}))}
 async function amSkMvN(id0){const L=amSks();if(!L.length)return;let it=id0?L.find(x=>x.id===id0):null;
