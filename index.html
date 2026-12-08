@@ -1700,6 +1700,8 @@ html.ami #main{padding-bottom:env(safe-area-inset-bottom)}
 .po-bigbar{position:relative;z-index:10;width:100%;flex:none;display:flex;align-items:center;justify-content:space-between;gap:.5rem;color:#fff;font-weight:700;font-size:.9rem}.po-bigbar button{display:flex;align-items:center;justify-content:center;padding:0;flex:none;width:2.8rem;height:2.8rem;border-radius:50%;border:0;background:#fff;color:#111;font-size:1.3rem;font-weight:800;box-shadow:0 4px 14px rgba(0,0,0,.4)}
 .po-bigtools{position:relative;z-index:10;flex:none;display:flex;gap:.35rem;flex-wrap:wrap;justify-content:center;color:#ddd}.po-bigtools button{border:0;border-radius:999px;padding:.5rem .8rem;font-weight:700;background:#fff;color:#111}
 .po-bigbtn{margin:.45rem auto 0;display:inline-flex;gap:.3rem;align-items:center}
+
+.am-past>summary::-webkit-details-marker{display:none}.am-past[open] .am-pchev{transform:rotate(90deg)}
 </style>
 <style id="ckcss">.am-ckw{margin:.7rem 0}.am-it{padding:.65rem .7rem}.am-itx b{font-size:1.02rem;line-height:1.3}.ck-dn{margin:.5rem 0 .2rem;border-top:1px dashed var(--line2);padding-top:.35rem}.ck-dn>summary{cursor:pointer;font-weight:700;font-size:.9rem;color:var(--muted);padding:.4rem 0;list-style:none}.ck-dn>summary::-webkit-details-marker{display:none}.ck-dn>summary .chip{margin-left:.5rem}.ck-dn .am-it{padding:.3rem .55rem;margin:.2rem 0;opacity:.75;border-left-color:#16a34a}.ck-dn .am-itx b{font-size:.9rem;font-weight:600}.ck-dn .am-sbr{padding:.2rem 0;opacity:.75}.ck-dn .am-sbt{text-decoration:line-through;font-size:.88rem}.am-sbr{padding:.35rem 0}.am-sbl{margin-top:.5rem}@media (max-width:600px){.am-it{padding:.6rem .5rem;gap:.5rem}.am-cs{padding:.55rem .55rem .65rem}.am-sbr{gap:.5rem}.am-sbr small{font-size:.8rem}}</style>
 <style id="ee2-css">
@@ -3300,7 +3302,7 @@ var Q=M["index"];window.QRCodeLib=Q;window.qrMatrix=function(txt,ec){var q=new Q
 (function(){
 'use strict';
 /* ========= Agenda · données, dates, récurrences, .ics, sauvegarde ========= */
-const APP_VERSION='2.82.295';
+const APP_VERSION='2.82.296';
 /* Appli « Amicale » : même code, publiée aussi sur dam-cigogne.github.io/amicale/ (seul l'onglet du groupe). Mémoire séparée : préfixe agd-am- */
 const AMI=/\/amicale(\/|$)/.test(location.pathname)||/[?&]amicale=1/.test(location.search);
 const P=AMI?'agd-am-':'agd-';
@@ -3308,6 +3310,7 @@ const K={data:P+'data',set:P+'settings',meta:P+'meta',fired:P+'fired',ms:P+'ms'}
 const BACKUP_FILE=AMI?'amicale-sauvegarde.json':'agenda-sauvegarde.json';
 const ICS_FILE='agenda.ics';
 const CHANGELOG=[
+{v:'2.82.296',d:'08/12/2026',items:['📁 <b>Événements passés pliés</b> : la liste ne montre plus que ce qui arrive ; « ▸ Passés » s’ouvre d’un toucher (et reste ouvert si tu le laisses ouvert).']},
 {v:'2.82.295',d:'08/12/2026',items:['💶 <b>« Marquer payés… » dans la tuile À payer</b> : on coche ceux qui ont vraiment payé et ils passent « Payée » d’un coup. Ceux qui ont un prix et un encaisseur notés mais pas « Payée » (souvent un oubli) sont déjà cochés, et signalés ⚠️ dans la liste.']},
 {v:'2.82.294',d:'08/12/2026',items:['✍️ <b>Bulletins signés sur papier, d’un coup</b> : dans la tuile « Bulletin à signer », bouton « Signés sur papier… » : on coche les noms (recherche, « Tout cocher »), on confirme, et ils sont tous marqués « signé sur papier » pour la saison.']},
 {v:'2.82.293',d:'08/12/2026',items:['📌 <b>La note rouge s’affiche dans les tuiles</b> (À payer, Bulletin à signer, Sans patch…) et dans la liste des relances, en gros et en rouge : ex. « a payé 15 €, il manque 15 € ». Touche la personne pour l’écrire ou la changer (tout en haut de sa fiche).','📣 <b>Relancer d’un geste</b> : dans les tuiles « 💶 À payer » et « ✍️ Bulletin à signer », bouton « 📣 Relancer ». Message tout prêt et modifiable (prénom, saison, montant, lien de signature et ton prénom se remplissent tout seuls), gardé pour le bureau ; puis 🟢 WhatsApp ou 💬 SMS personne par personne (✅ quand c’est envoyé), ou « 👥 Copier pour un groupe ».']},
@@ -14681,7 +14684,7 @@ function amNotePage(it){
  const up=L.filter(i=>(i.d||'')>=today).sort((p,q)=>(p.d+(p.tm||''))<(q.d+(q.tm||''))?-1:1),past=L.filter(i=>(i.d||'')<today).sort((p,q)=>(q.d||'')<(p.d||'')?-1:1);
  const row=i=>{const D=new Date(i.d+'T12:00');return '<button class="am-it am-ev" data-act="am-it" data-id="'+esc(i.id)+'"><span class="am-dt'+(i.d===today?' now':'')+'"><b>'+D.getDate()+'</b>'+D.toLocaleDateString('fr-FR',{month:'short'}).replace('.','')+'</span><span class="am-itx"><b>'+esc(i.tx)+'</b><small>'+[i.tm?'🕐 '+esc(i.tm):'',i.pl?'📍 '+esc(i.pl):'',a.kB&&i.z==='b'?'🔒 bureau':''].filter(Boolean).join(' · ')+'</small></span></button>'};
  h+=up.length?up.map(row).join(''):'<p class="empty">Aucun événement à venir.</p>';
- if(past.length)h+='<h4 class="am-h">Passés · '+past.length+'</h4>'+past.slice(0,8).map(row).join('');
+ if(past.length)h+=amPastFold(past.length,past.slice(0,8).map(row).join(''));
  return h;
 }
 /* 2.82.140 : Jour J à plusieurs appareils. Chaque ligne (personne) garde l’heure de sa dernière modification (bt) :
@@ -18955,6 +18958,9 @@ async function amBpPick(K){K=K==='cot'?'cot':'nosg';const CF=K==='cot';const a=a
  const ok=await ask({title:'Confirmer ?',text:CF?sel.size+' cotisation'+(sel.size>1?'s':'')+' '+sac+' marquée'+(sel.size>1?'s':'')+' « Payée ». Tu pourras corriger une fiche à la main si besoin.':sel.size+' bulletin'+(sel.size>1?'s':'')+' '+sac+' marqué'+(sel.size>1?'s':'')+' « signé sur papier ». Tu pourras corriger une fiche à la main si besoin.',btns:[{label:'✅ Oui, marquer ('+sel.size+')',value:'y',cls:'pri'},{label:'Annuler',value:null}]});if(ok!=='y')return;
  let n=0;for(const id of sel){const m=a.it[id];if(!m||m.del)continue;const o=m.o||{};amItemSave(Object.assign({},m,{o:Object.assign({},o,CF?{cf:'1',pd:o.pd||today(),pb:o.pb||a.me.n}:{bp:'1',bs:(o.bp==='1'&&amBsSa(o)===sac&&o.bs)||today(),bsa:sac,ba:''})}));n++}
  toast(CF?'💶 '+n+' cotisation'+(n>1?'s':'')+' marquée'+(n>1?'s':'')+' « Payée »':'✍️ '+n+' bulletin'+(n>1?'s':'')+' marqué'+(n>1?'s':'')+' « signé sur papier »',3500);render();amAm2Pop(K)}
+/* 2.82.296 : les événements passés sont pliés (on les ouvre d’un toucher, l’appli s’en souvient) */
+function amPastFold(n,inner){let op=false;try{op=localStorage.getItem('agd-past')==='1'}catch(e){}
+ return '<details class="am-past"'+(op?' open':'')+' ontoggle="try{localStorage.setItem(\'agd-past\',this.open?\'1\':\'\')}catch(e){}" style="margin-top:.6rem"><summary style="list-style:none;cursor:pointer;display:flex;align-items:center;gap:.5rem;padding:.55rem .8rem;border-radius:14px;background:var(--card,#fff);border:1.5px solid var(--line);font-weight:800"><span style="flex:1">Passés · '+n+'</span><small class="mut" style="font-weight:600">'+(op?'toucher pour plier':'toucher pour voir')+'</small></summary><div style="margin-top:.4rem">'+inner+'</div></details>'}
 function amAm2Pop(k){const T=AM2_T[k];if(!T)return;const L=amAm2Of(k);
  openSheet('<div class="amx-pop"><div class="amx-ph" style="background:linear-gradient(140deg,'+T[2]+')"><div class="ew-x"><small>'+esc(T[3]).toUpperCase()+'</small><button class="x" data-act="close" aria-label="Fermer">'+ic('x')+'</button></div><div class="amx-pt"><span>'+T[0]+'</span><b>'+L.length+'</b><em>'+T[1]+'</em></div></div>'+(L.length?'<div class="amx-pa">'+(k==='cot'||k==='nosg'?'<button type="button" data-act="amx-rl" data-v="'+k+'" style="background:#16a34a;color:#fff"><span>📣</span>Relancer</button>':'')+(k==='nosg'?'<button type="button" data-act="amx-bp" style="background:#7c3aed;color:#fff"><span>✍️</span>Signés sur papier…</button>':'')+(k==='cot'?'<button type="button" data-act="amx-cf" style="background:#ea580c;color:#fff"><span>💶</span>Marquer payés…</button>':'')+'<button type="button" data-act="amx-exp" data-v="'+k+'"><span>📤</span>Exporter (Excel)</button><button type="button" data-act="amx-cp" data-v="'+k+'"><span>📋</span>Copier les noms</button><button type="button" data-act="amx-snd" data-v="'+k+'"><span>📨</span>Envoyer à…</button><button type="button" data-act="amx-see" data-v="'+k+'"><span>🔎</span>Voir dans la liste</button></div><div class="amx-pl">'+L.map(m=>{const t=k==='cot'&&amTelHref((m.o||{}).tl),r='<button type="button" class="amx-pr" data-act="amx-ed" data-id="'+esc(m.id)+'"><span class="amx-av" style="background:'+amAm2Col(m.tx)+'">'+esc(amAm2Ini(m.tx))+'</span><span class="amx-pn"><b>'+esc(m.tx)+'</b><small>'+amAm2Det(k,m)+'</small>'+((m.o||{}).nr?'<small style="display:block;margin-top:.2rem;padding:.2rem .45rem;border-radius:8px;background:#fee2e2;color:#b91c1c;font-weight:800;font-size:.9rem;line-height:1.25">📌 '+esc(m.o.nr)+'</small>':'')+'</span><i>›</i></button>';return t?'<div class="amx-prw">'+r+'<a class="amx-sms" href="'+esc(amPaySms(t,m))+'" aria-label="SMS de rappel"><span>💬</span><small>Rappel</small></a></div>':r}).join('')+'</div>':'<div class="amx-none"><span>🎉</span><b>Personne !</b><small>Tout est en ordre de ce côté-là.</small></div>'),'full')}
 function amAm2Copy(k){const L=amAm2Of(k),T=AM2_T[k]||['','',''];const t=T[1]+' ('+L.length+')\n'+L.map(m=>'- '+m.tx+((m.o||{}).gr?' ('+m.o.gr+')':'')+((m.o||{}).tl?' · '+m.o.tl:'')).join('\n');
@@ -19926,7 +19932,7 @@ function amEeHTML(){
  const up=L.filter(i=>(i.d||'')>=today).sort((p,q)=>p.d<q.d?-1:1),past=L.filter(i=>(i.d||'')<today).sort((p,q)=>q.d<p.d?-1:1);
  let h=(rw?'<button class="btn pri blk" data-act="am-add" data-k="ee">'+ic('plus')+' Nouvel événement</button>':'')+(rw?'<button class="btn blk" data-act="am-tpl" style="margin-top:.4rem">📚 Mes modèles ('+amTpls().length+')</button>':'');
  h+=up.length?up.map(row).join(''):'<p class="empty">'+(rw?'Aucun événement à venir. Crée la fête, le loto, le vide-grenier… avec sa liste de préparation et son programme.':'Aucun événement partagé pour l’instant.')+'</p>';
- if(past.length)h+='<h4 class="am-h">Passés · '+past.length+'</h4>'+past.slice(0,20).map(row).join('');
+ if(past.length)h+=amPastFold(past.length,past.slice(0,20).map(row).join(''));
  if(L.length)h+='<button class="btn blk" data-act="ee-year" style="margin-top:.8rem">🖨 Imprimer le calendrier de l’année</button>';
  return h;
 }
