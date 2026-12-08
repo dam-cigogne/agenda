@@ -3302,7 +3302,7 @@ var Q=M["index"];window.QRCodeLib=Q;window.qrMatrix=function(txt,ec){var q=new Q
 (function(){
 'use strict';
 /* ========= Agenda · données, dates, récurrences, .ics, sauvegarde ========= */
-const APP_VERSION='2.82.300';
+const APP_VERSION='2.82.301';
 /* Appli « Amicale » : même code, publiée aussi sur dam-cigogne.github.io/amicale/ (seul l'onglet du groupe). Mémoire séparée : préfixe agd-am- */
 const AMI=/\/amicale(\/|$)/.test(location.pathname)||/[?&]amicale=1/.test(location.search);
 const P=AMI?'agd-am-':'agd-';
@@ -3310,6 +3310,7 @@ const K={data:P+'data',set:P+'settings',meta:P+'meta',fired:P+'fired',ms:P+'ms'}
 const BACKUP_FILE=AMI?'amicale-sauvegarde.json':'agenda-sauvegarde.json';
 const ICS_FILE='agenda.ics';
 const CHANGELOG=[
+{v:'2.82.301',d:'08/12/2026',items:['📝 <b>Prestataires et gestion : la note s’affiche dans la liste</b>, sous le nom (3 lignes, sur fond jaune), sans avoir à ouvrir la fiche.']},
 {v:'2.82.300',d:'08/12/2026',items:['📱☎️ <b>Portable et fixe séparés</b> dans les fiches prestataires et gestion (et sur la carte de visite lue) : « Appeler le portable », « SMS », « Appeler le fixe ».','📇 <b>Carte de visite : fini le charabia</b>. Seules les lignes bien lues servent pour le nom, la société et l’adresse (le fond de la photo, tissu ou table, n’est plus pris pour du texte) ; le mail, le téléphone et le site sont cherchés partout. Les notes ne gardent que le texte propre.']},
 {v:'2.82.299',d:'08/12/2026',items:['📇 <b>Carte de visite : lecture bien meilleure</b>. La photo est lue deux fois (à deux tailles) et les résultats sont réunis ; les petits carrés de couleur devant « Téléphone », « Mobile »… sont ignorés, et l’adresse est trouvée même si le code postal est mal lu. Astuce : photographie la carte de près, qu’elle remplisse l’écran.']},
 {v:'2.82.298',d:'08/12/2026',items:['🖼 <b>Une image par type</b> (🎧 DJ, 📸 photobooth, 🏰 structure gonflable, 🍽 traiteur, 🏛 mairie, 🔑 gérant de salle…) pour s’y retrouver d’un coup d’œil.','📇 <b>Carte de visite en photo</b> : « 📷 Photographier une carte de visite » (Prestataires ou Gestion / gérants). L’appli lit la carte et remplit la fiche : nom, prénom, société ou service, téléphone, mail, site, adresse ; le texte lu est gardé dans les notes. Tu vérifies et tu enregistres.','🏛 <b>Prestataires : onglet « Gestion / gérants »</b> pour noter la mairie, le gérant de salle, le commandement, la préfecture, la banque, l’assurance… (contact, service, téléphone, mail, adresse, horaires, notes). Appeler, SMS, mail et itinéraire d’un toucher ; ils peuvent aussi être importés dans un événement.']},
@@ -18798,7 +18799,7 @@ async function amPvScan(f,G){toast('📇 Lecture de la carte… (quelques second
 document.addEventListener('change',e=>{const t=e.target;if(t&&t.id==='pv-scan'&&t.files&&t.files[0]){const f=t.files[0],G=t.dataset.g==='1';t.value='';amPvScan(f,G)}});
 function amPvContact(it,ev){
  const m=amPvM(it),n=ev?(ev.pv||[]).find(x=>x.p===it.id):null;
- return '<small>'+[it.l||'Autre',[m.pn,m.nm].filter(Boolean).join(' ')?esc([m.pn,m.nm].filter(Boolean).join(' ')):(m.so?esc(m.so):''),(AM_PVS.find(x=>x[0]===m.st&&x[0])||[])[1]||'',m.mo?'📱 '+esc(m.mo):'',m.tl?'☎️ '+esc(m.tl):'',n&&n.n?'📝 '+esc(n.n):''].filter(Boolean).join(' · ')+'</small>';
+ return '<small>'+[it.l||'Autre',[m.pn,m.nm].filter(Boolean).join(' ')?esc([m.pn,m.nm].filter(Boolean).join(' ')):(m.so?esc(m.so):''),(AM_PVS.find(x=>x[0]===m.st&&x[0])||[])[1]||'',m.mo?'📱 '+esc(m.mo):'',m.tl?'☎️ '+esc(m.tl):'',n&&n.n?'📝 '+esc(n.n):''].filter(Boolean).join(' · ')+'</small>'+(()=>{const t=String(m.no||'').split(/\n?📇 Texte lu sur la carte :/)[0].trim();return t?'<small style="display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-line;margin-top:.25rem;padding:.25rem .45rem;border-radius:8px;background:#fef9c3;color:#713f12;font-weight:600">📝 '+esc(t)+'</small>':''})();
 }
 function amPvCard(){
  const A=amPvAll(),G=PV_TAB==='g',L=A.filter(i=>!!amPvG(i)===G),nG=A.filter(amPvG).length;
