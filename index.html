@@ -3302,7 +3302,7 @@ var Q=M["index"];window.QRCodeLib=Q;window.qrMatrix=function(txt,ec){var q=new Q
 (function(){
 'use strict';
 /* ========= Agenda · données, dates, récurrences, .ics, sauvegarde ========= */
-const APP_VERSION='2.82.296';
+const APP_VERSION='2.82.297';
 /* Appli « Amicale » : même code, publiée aussi sur dam-cigogne.github.io/amicale/ (seul l'onglet du groupe). Mémoire séparée : préfixe agd-am- */
 const AMI=/\/amicale(\/|$)/.test(location.pathname)||/[?&]amicale=1/.test(location.search);
 const P=AMI?'agd-am-':'agd-';
@@ -3310,6 +3310,7 @@ const K={data:P+'data',set:P+'settings',meta:P+'meta',fired:P+'fired',ms:P+'ms'}
 const BACKUP_FILE=AMI?'amicale-sauvegarde.json':'agenda-sauvegarde.json';
 const ICS_FILE='agenda.ics';
 const CHANGELOG=[
+{v:'2.82.297',d:'08/12/2026',items:['↕️ <b>Tâches : ranger dans l’ordre voulu</b> : appui long sur une tâche, fais-la glisser à sa place, lâche. L’ordre est gardé pour tout le bureau (les nouvelles tâches arrivent ensuite, par date).']},
 {v:'2.82.296',d:'08/12/2026',items:['📁 <b>Événements passés pliés</b> : la liste ne montre plus que ce qui arrive ; « ▸ Passés » s’ouvre d’un toucher (et reste ouvert si tu le laisses ouvert).']},
 {v:'2.82.295',d:'08/12/2026',items:['💶 <b>« Marquer payés… » dans la tuile À payer</b> : on coche ceux qui ont vraiment payé et ils passent « Payée » d’un coup. Ceux qui ont un prix et un encaisseur notés mais pas « Payée » (souvent un oubli) sont déjà cochés, et signalés ⚠️ dans la liste.']},
 {v:'2.82.294',d:'08/12/2026',items:['✍️ <b>Bulletins signés sur papier, d’un coup</b> : dans la tuile « Bulletin à signer », bouton « Signés sur papier… » : on coche les noms (recherche, « Tout cocher »), on confirme, et ils sont tous marqués « signé sur papier » pour la saison.']},
@@ -18503,7 +18504,7 @@ function amPersoOpen(){
  '<div style="display:flex;gap:.5rem;margin:.7rem 0;flex-wrap:wrap"><button class="btn pri" data-act="perso-save">Enregistrer</button>'+(cm?'<button class="btn" data-act="perso-reset">Remettre les mots d’origine</button>':'')+'</div>'+
  '<div class="card" style="margin:.3rem 0"><b>Exemple avec tes mots actuels</b><br><span class="mut" style="font-size:.9rem">« 12 '+esc(amW('p'))+' · 3 '+esc(amW('np'))+' · Es-tu '+esc(amW('s'))+' ? »</span></div>'+
  '','full')}
-function amVocPut(v){const o0=amVoc();['k8n','k8d','skp','skh','rlm'].forEach(k=>{if(v[k]==null&&o0[k]!=null)v[k]=o0[k]});amItemSave({id:'cfgvoc',kind:'dl',tx:'Mots',x:0,d:'',w:'',qt:'',tm:'',pl:'',bd:JSON.stringify(v),del:0,z:'a'})}
+function amVocPut(v){const o0=amVoc();['k8n','k8d','skp','skh','rlm','tko'].forEach(k=>{if(v[k]==null&&o0[k]!=null)v[k]=o0[k]});amItemSave({id:'cfgvoc',kind:'dl',tx:'Mots',x:0,d:'',w:'',qt:'',tm:'',pl:'',bd:JSON.stringify(v),del:0,z:'a'})}
 function amPersoSave(){if(!amPersoOk())return;const v={};document.querySelectorAll('[data-voc]').forEach(e=>{const t=(e.value||'').trim().slice(0,e.dataset.voc==='gl'?300:40);if(t)v[e.dataset.voc]=t});const cv=document.getElementById('perso-civ');if(cv&&cv.checked)v.civ=1;const ct={};document.querySelectorAll('[data-ct]').forEach(e=>{const t=(e.value||'').trim().slice(0,30);if(t)ct[e.dataset.ct]=t});if(Object.keys(ct).length)v.ct=ct;const ph={};document.querySelectorAll('[data-ph]').forEach(e=>{const t=(e.value||'').trim().slice(0,70);if(t)ph[e.dataset.ph]=t});if(Object.keys(ph).length)v.ph=ph;S.amVoc={};saveSet();amVocPut(v);closeSheet();toast('✅ Mots enregistrés, envoi à tout le groupe…',3000);render()}
 function amPersoReset(){if(!amPersoOk())return;S.amVoc={};saveSet();amVocPut({});closeSheet();toast('Mots d’origine remis pour tout le groupe',3000);render()}
 function amSosOpen(){
@@ -20014,11 +20015,12 @@ function amItemsHTML(kind){
  if(kind==='ee')return amEeHTML();
  if(kind==='ev'||kind==='nt')return amEvNote(kind);
  const a=amc(),L=amItems(kind);
- const open=L.filter(i=>!i.x).sort((p,q)=>(p.d||'9')<(q.d||'9')?-1:(p.d||'9')>(q.d||'9')?1:(p.at||0)-(q.at||0)),done=L.filter(i=>i.x).sort((p,q)=>(q.at||0)-(p.at||0));
+ const TKO=kind==='tk'&&Array.isArray(amVoc().tko)?amVoc().tko:[],rk=i=>{const k=TKO.indexOf(i.id);return k<0?1e9:k};
+ const open=L.filter(i=>!i.x).sort((p,q)=>rk(p)-rk(q)||((p.d||'9')<(q.d||'9')?-1:(p.d||'9')>(q.d||'9')?1:(p.at||0)-(q.at||0))),done=L.filter(i=>i.x).sort((p,q)=>(q.at||0)-(p.at||0));
  const today=new Date().toISOString().slice(0,10);
- const row=i=>'<div class="am-it'+(i.x?' done':'')+'"><button class="am-ck" data-act="am-tick" data-id="'+esc(i.id)+'" aria-label="Cocher">'+(i.x?'✓':'')+'</button><button class="am-itx" data-act="am-it" data-id="'+esc(i.id)+'"><b>'+esc(i.tx)+(i.qt?' <small class="mut">· '+esc(i.qt)+'</small>':'')+'</b><small>'+[i.w?'👤 '+esc(i.w)+amAkTx(i.kind==='tk'&&!i.x?i:null):'',i.d?'<span'+(!i.x&&i.d<today?' style="color:var(--danger);font-weight:700"':'')+'>📅 '+esc(fShort(i.d))+'</span>':'',a.kB&&i.z==='b'?'🔒 bureau':'',i.by?'✍️ '+esc(i.by):''].filter(Boolean).join(' · ')+'</small></button>'+(i.kind==='tk'&&!i.x&&i.w&&!i.ak&&amIsMe(i.w)?'<button class="chip ak-b" data-act="tk-ak" data-id="'+esc(i.id)+'">👍 Bien reçu</button>':'')+'</div>';
+ const row=i=>'<div class="am-it'+(i.x?' done':'')+'"'+(kind==='tk'&&!i.x?' data-tkc="'+esc(i.id)+'" style="-webkit-touch-callout:none;-webkit-user-select:none;user-select:none"':'')+'><button class="am-ck" data-act="am-tick" data-id="'+esc(i.id)+'" aria-label="Cocher">'+(i.x?'✓':'')+'</button><button class="am-itx" data-act="am-it" data-id="'+esc(i.id)+'"><b>'+esc(i.tx)+(i.qt?' <small class="mut">· '+esc(i.qt)+'</small>':'')+'</b><small>'+[i.w?'👤 '+esc(i.w)+amAkTx(i.kind==='tk'&&!i.x?i:null):'',i.d?'<span'+(!i.x&&i.d<today?' style="color:var(--danger);font-weight:700"':'')+'>📅 '+esc(fShort(i.d))+'</span>':'',a.kB&&i.z==='b'?'🔒 bureau':'',i.by?'✍️ '+esc(i.by):''].filter(Boolean).join(' · ')+'</small></button>'+(i.kind==='tk'&&!i.x&&i.w&&!i.ak&&amIsMe(i.w)?'<button class="chip ak-b" data-act="tk-ak" data-id="'+esc(i.id)+'">👍 Bien reçu</button>':'')+'</div>';
  let h='<button class="btn pri blk" data-act="am-add" data-k="'+kind+'">'+ic('plus')+' '+(kind==='tk'?'Nouvelle tâche':'Nouvel article')+'</button>'+(kind==='tk'&&amItems('tk').length?'<button class="btn blk" data-act="tk-print" style="margin-top:.4rem">🖨 Imprimer les tâches de chacun</button>':'');
- h+=open.length?open.map(row).join(''):'<p class="empty">'+(kind==='tk'?'Aucune tâche pour l’instant.':'La liste de courses est vide.')+'</p>';
+ h+=open.length?open.map(row).join('')+(kind==='tk'&&open.length>1?'<p class="mut" style="font-size:.78rem;text-align:center;margin:.3rem 0 0">✋ Appui long sur une tâche pour la déplacer</p>':''):'<p class="empty">'+(kind==='tk'?'Aucune tâche pour l’instant.':'La liste de courses est vide.')+'</p>';
  if(done.length){h+='<h4 class="am-h">'+(kind==='tk'?'Faites':'Achetés')+' · '+done.length+'</h4>'+done.slice(0,30).map(row).join('')+'<button class="btn blk" data-act="am-clear" data-k="'+kind+'" style="margin-top:.5rem">🧹 Vider '+(kind==='tk'?'les tâches faites':'les articles achetés')+'</button>'}
  return h;
 }
@@ -20535,6 +20537,20 @@ let SKD=null,SKD_T=0;
  document.addEventListener('click',e=>{if(Date.now()-SKD_T<450&&e.target.closest&&e.target.closest('[data-skc]')){e.stopPropagation();e.preventDefault()}},true);
  document.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest('[data-skc]'))e.preventDefault()});
 })();
+/* 2.82.297 : glisser-déposer par appui long, réutilisable (tâches) */
+function amDragSort(attr,skip,onDrop){let tm=null,sx=0,sy=0,card=null,D=null,T0=0;const sel='['+attr+']';
+ const clear=()=>{clearTimeout(tm);tm=null};
+ const tgt=(x,y)=>{D.gh.style.display='none';const el=document.elementFromPoint(x,y);D.gh.style.display='';const c=el&&el.closest&&el.closest(sel);return c&&c!==D.el?c:null};
+ document.addEventListener('pointerdown',e=>{const c=e.target.closest&&e.target.closest(sel);if(!c||(e.button||0)>0||D||SKD)return;if(skip&&e.target.closest(skip))return;card=c;sx=e.clientX;sy=e.clientY;clear();
+  tm=setTimeout(()=>{tm=null;const r=card.getBoundingClientRect(),gh=card.cloneNode(true);gh.removeAttribute(attr);gh.querySelectorAll('[data-act]').forEach(x=>x.removeAttribute('data-act'));Object.assign(gh.style,{position:'fixed',left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px',margin:0,zIndex:2147482500,pointerEvents:'none',transform:'scale(1.03) rotate(-1deg)',boxShadow:'0 18px 40px rgba(0,0,0,.35)',opacity:'.96',background:'var(--card,#fff)'});document.body.appendChild(gh);card.style.opacity='.3';D={el:card,id:card.getAttribute(attr),gh,ox:sx-r.left,oy:sy-r.top,on:null};try{navigator.vibrate&&navigator.vibrate(20)}catch(x){}},450)},true);
+ document.addEventListener('pointermove',e=>{if(tm&&Math.hypot(e.clientX-sx,e.clientY-sy)>8)clear();if(!D)return;e.preventDefault();D.gh.style.left=(e.clientX-D.ox)+'px';D.gh.style.top=(e.clientY-D.oy)+'px';const t=tgt(e.clientX,e.clientY);if(t!==D.on){if(D.on)D.on.style.outline='';D.on=t;if(t)t.style.outline='3px dashed #0d9488'}const H=window.innerHeight;if(e.clientY<90)window.scrollBy(0,-12);else if(e.clientY>H-140)window.scrollBy(0,12)},{passive:false});
+ document.addEventListener('touchmove',e=>{if(D)e.preventDefault()},{passive:false});
+ const end=e=>{clear();if(!D)return;const X=D;D=null;T0=Date.now();X.gh.remove();X.el.style.opacity='';if(X.on)X.on.style.outline='';if(!(e&&e.type==='pointerup'&&X.on))return;const ids=[...document.querySelectorAll(sel)].map(x=>x.getAttribute(attr)),from=ids.indexOf(X.id),to0=ids.indexOf(X.on.getAttribute(attr));if(from<0||to0<0)return;ids.splice(from,1);const to=ids.indexOf(X.on.getAttribute(attr));ids.splice(from<=to0?to+1:to,0,X.id);onDrop(ids)};
+ document.addEventListener('pointerup',end,true);document.addEventListener('pointercancel',end,true);
+ document.addEventListener('click',e=>{if(Date.now()-T0<450&&e.target.closest&&e.target.closest(sel)){e.stopPropagation();e.preventDefault()}},true);
+ document.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest(sel))e.preventDefault()})}
+amDragSort('data-tkc','[data-act="am-tick"]',ids=>{const v=Object.assign({},amVoc()),old=Array.isArray(v.tko)?v.tko:[],live=new Set(amItems('tk').filter(i=>!i.del&&!i.x).map(i=>i.id));v.tko=ids.concat(old.filter(id=>!ids.includes(id)&&live.has(id))).filter(id=>live.has(id)).slice(0,150);amVocPut(v);render();toast('↕️ Ordre des tâches enregistré',1800)});
+
 async function amSkMv(id,n,c,quiet,z){const a=amc(),it=a&&a.it[id];if(!it||!n)return;const o=amSkO(it);
  if(o.tl){const T=amSkTl(o);if(!z||!T.includes(z)){if(quiet)z=T.find(t=>o.tl[t]>0)||T[0];else{z=await ask({title:(n>0?'➕ ':'➖ ')+it.tx+' : quelle taille ?',btns:T.map(t=>({label:t+'  ·  '+o.tl[t]+' en stock',value:t})).concat([{label:'Annuler',value:null}])});if(!z)return}}o.tl[z]=(o.tl[z]||0)+n;c=(z+(c?' · '+c:''))}
  o.q+=n;o.mv=o.mv.concat([{t:Date.now(),n,by:String(a.me.n||'').slice(0,30),c:String(c||'').slice(0,50)}]).slice(-30);amSkPut(it,o);if(!quiet){if(o.q<0)toast('⚠️ Stock négatif : vérifie le comptage',3000);else if(amSkLow(it))toast('⚠️ '+it.tx+' : plus que '+o.q+', pense à recommander',3500)}render()}
