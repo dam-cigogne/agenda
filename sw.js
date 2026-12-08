@@ -2,7 +2,7 @@
    Le nom du cache porte la version : à chaque nouvelle version, changer VERSION
    ici ET APP_VERSION dans index.html. Préfixe « agd- » : on ne touche jamais
    aux caches des autres applis du même domaine (mc-, glf-…). */
-const VERSION = '2.82.279';
+const VERSION = '2.82.280';
 /* Version de RÉFÉRENCE : le grand cadre bleu « Nouvelle version » ne s'affiche que sur les appareils plus anciens que celle-ci. La monter seulement pour une nouveauté que tout le monde doit avoir (garder égale à AM_VREF_DEF dans index.html). */
 const VREF = '2.82.158';
 const CACHE = 'agd-cache-v' + VERSION;
@@ -45,10 +45,14 @@ self.addEventListener('fetch', e => {
   // Pages : réseau d'abord (dernière version), sinon cache (hors connexion)
   if (req.mode === 'navigate') {
     e.respondWith(
-      fetch(req)
+      /* 2.82.280 : toujours la toute dernière page (pas la copie du navigateur), et seule la page de l'appli est gardée comme « index.html » (pas inscription.html, menu.html…) */
+      fetch(req.url, { cache: 'no-cache', credentials: 'same-origin' }).catch(() => fetch(req))
         .then(res => {
-          const copy = res.clone();
-          caches.open(CACHE).then(c => c.put('index.html', copy));
+          const p = url.pathname;
+          if (res.ok && (p.endsWith('/') || p.endsWith('/index.html'))) {
+            const copy = res.clone();
+            caches.open(CACHE).then(c => c.put('index.html', copy));
+          }
           return res;
         })
         .catch(() => caches.match('index.html').then(r => r || caches.match('./')))
