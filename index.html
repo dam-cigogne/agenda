@@ -3300,7 +3300,7 @@ var Q=M["index"];window.QRCodeLib=Q;window.qrMatrix=function(txt,ec){var q=new Q
 (function(){
 'use strict';
 /* ========= Agenda · données, dates, récurrences, .ics, sauvegarde ========= */
-const APP_VERSION='2.82.280';
+const APP_VERSION='2.82.281';
 /* Appli « Amicale » : même code, publiée aussi sur dam-cigogne.github.io/amicale/ (seul l'onglet du groupe). Mémoire séparée : préfixe agd-am- */
 const AMI=/\/amicale(\/|$)/.test(location.pathname)||/[?&]amicale=1/.test(location.search);
 const P=AMI?'agd-am-':'agd-';
@@ -3308,6 +3308,7 @@ const K={data:P+'data',set:P+'settings',meta:P+'meta',fired:P+'fired',ms:P+'ms'}
 const BACKUP_FILE=AMI?'amicale-sauvegarde.json':'agenda-sauvegarde.json';
 const ICS_FILE='agenda.ics';
 const CHANGELOG=[
+{v:'2.82.281',d:'08/12/2026',items:['↩️ <b>Fini le retour à l’accueil par surprise</b> : après « ← Retour à l’appli » (formulaire, menu…) ou quand l’iPhone a fermé l’appli en arrière-plan, on revient sur le même événement, le même onglet et au même endroit de la page (pendant 20 minutes).']},
 {v:'2.82.280',d:'08/12/2026',items:['🖼 <b>Affiche en grand : la croix ✕ et les boutons répondent sur iPhone</b>.','🔄 <b>La fiche d’inscription s’affiche toujours dans sa dernière version</b> (liste déroulante des grades, sans enfants si l’événement est réglé ainsi) : le téléphone ne ressort plus une ancienne copie.']},
 {v:'2.82.279',d:'08/12/2026',items:['🧒 <b>Événement sans enfants</b> : bouton « 🧒 Enfants : oui » sur le QR d’inscription (et dans les réglages enfants). Sur « Non », la fiche d’inscription ne demande plus les enfants (renvoyer le nouveau lien ou la nouvelle affiche).','🎖 <b>Fiche d’inscription : le grade dans une liste déroulante</b>, plus simple que tous les boutons.','✉️ <b>Envoyer l’affiche avec une jolie phrase</b> : au moment d’envoyer, le message est écrit tout seul à partir de l’événement (ex. « En ce début d’année, l’Amicale … vous propose de tous vous réunir pour partager la galette des rois le mardi 12 janvier à 15 h – Atelier POD. »), suivi des liens. Tu peux le modifier avant d’envoyer ; ↺ remet le texte automatique.','🖼 <b>Affiche en grand pour bouger les éléments</b> : « ⛶ Agrandir l’affiche » (ou un appui long sur l’affiche) l’ouvre en plein écran. Tu fais glisser les éléments du doigt ; l’élément choisi a ses boutons ➖ ➕ (taille), ↺ ↻ (rotation) et Remettre. ✕ en haut pour revenir.']},
 {v:'2.82.278',d:'08/12/2026',items:['📦 <b>Stock refait</b> : fiches avec <b>photo</b> (prise ou choisie), catégories (🧵 Patchs, 🎖 Pucelles, 🎁 Goodies, 🍺 Bar, 🧰 Matériel), où c’est rangé, prix de vente et d’achat, pastille 🟢 OK / 🟠 bientôt / 🔴 à recommander / ⚫ rupture, valeur totale du stock, historique complet, entrée ou sortie en un écran, <b>📋 inventaire</b> (tous les articles d’un coup) et fiche à imprimer avec photos. L’article « lié aux patchs » baisse tout seul de 1 quand un patch est remis à un amicaliste.','🧮 Réunion : « Patchs à remettre » et « Cotisations » comptent exactement comme les tuiles des amicalistes (🧵 Sans patch, 💶 À payer) : mêmes chiffres partout.','💶 Réunion › Cotisations : les <b>noms des amicalistes à relancer</b> sont listés sous le point (jusqu’à 25).','💬 <b>Avis du bureau sur les idées</b> : les réponses « Donner mon avis » de chacun s’affichent sous l’idée, sur la diapo projetée (écran relié, projection) et dans l’ordre du jour de la réunion.']},
@@ -21088,7 +21089,12 @@ async function init(){
  if(AMI){document.title='Amicale';const mt=$('meta[name=apple-mobile-web-app-title]');if(mt)mt.content='Amicale';if(!META.seen){META.seen=true;META.ver=APP_VERSION;saveMeta()}}
  await msHandleReturn();
  if(q.get('demo')==='1')demoOn();
+ /* 2.82.281 : revenir là où on était (événement, onglet, position) quand l’appli se recharge : « ← Retour à l’appli » après « Voir le formulaire », ou iPhone qui a fermé l’appli en arrière-plan */
+ let NAVR=null;try{const n=JSON.parse(localStorage.getItem('agd-nav')||'null');if(n&&!demo&&!q.get('go')&&Date.now()-(+n.t||0)<20*60000&&n.v==='amicale'&&amc()){V.view='amicale';if(typeof n.tab==='string'&&/^[a-z0-9]{1,6}$/.test(n.tab))AMC_TAB=n.tab;const a0=amc();if(n.ee&&a0.it&&a0.it[n.ee]&&!a0.it[n.ee].del){AMC_EE=n.ee;AMC_EES=typeof n.ees==='string'?n.ees.slice(0,6):''}NAVR=n}}catch(e){}
+ const navSave=()=>{try{if(demo)return;localStorage.setItem('agd-nav',JSON.stringify({t:Date.now(),v:V.view,tab:AMC_TAB,ee:AMC_EE,ees:AMC_EES,y:Math.round(window.scrollY||0)}))}catch(e){}};
+ window.addEventListener('pagehide',navSave);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')navSave()});
  render();
+ if(NAVR&&NAVR.y>0)setTimeout(()=>{try{window.scrollTo(0,NAVR.y)}catch(e){}},250);
  registerSW();
  if(!cvCheckHash()&&!famHash2())shareCheckHash();
  window.addEventListener('hashchange',()=>{if(!cvCheckHash()&&!famHash2())shareCheckHash()});
