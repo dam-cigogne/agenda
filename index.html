@@ -3302,7 +3302,7 @@ var Q=M["index"];window.QRCodeLib=Q;window.qrMatrix=function(txt,ec){var q=new Q
 (function(){
 'use strict';
 /* ========= Agenda · données, dates, récurrences, .ics, sauvegarde ========= */
-const APP_VERSION='2.82.297';
+const APP_VERSION='2.82.298';
 /* Appli « Amicale » : même code, publiée aussi sur dam-cigogne.github.io/amicale/ (seul l'onglet du groupe). Mémoire séparée : préfixe agd-am- */
 const AMI=/\/amicale(\/|$)/.test(location.pathname)||/[?&]amicale=1/.test(location.search);
 const P=AMI?'agd-am-':'agd-';
@@ -3310,6 +3310,7 @@ const K={data:P+'data',set:P+'settings',meta:P+'meta',fired:P+'fired',ms:P+'ms'}
 const BACKUP_FILE=AMI?'amicale-sauvegarde.json':'agenda-sauvegarde.json';
 const ICS_FILE='agenda.ics';
 const CHANGELOG=[
+{v:'2.82.298',d:'08/12/2026',items:['🏛 <b>Prestataires : onglet « Gestion / gérants »</b> pour noter la mairie, le gérant de salle, le commandement, la préfecture, la banque, l’assurance… (contact, service, téléphone, mail, adresse, horaires, notes). Appeler, SMS, mail et itinéraire d’un toucher ; ils peuvent aussi être importés dans un événement.']},
 {v:'2.82.297',d:'08/12/2026',items:['↕️ <b>Tâches : ranger dans l’ordre voulu</b> : appui long sur une tâche, fais-la glisser à sa place, lâche. L’ordre est gardé pour tout le bureau (les nouvelles tâches arrivent ensuite, par date).']},
 {v:'2.82.296',d:'08/12/2026',items:['📁 <b>Événements passés pliés</b> : la liste ne montre plus que ce qui arrive ; « ▸ Passés » s’ouvre d’un toucher (et reste ouvert si tu le laisses ouvert).']},
 {v:'2.82.295',d:'08/12/2026',items:['💶 <b>« Marquer payés… » dans la tuile À payer</b> : on coche ceux qui ont vraiment payé et ils passent « Payée » d’un coup. Ceux qui ont un prix et un encaisseur notés mais pas « Payée » (souvent un oubli) sont déjà cochés, et signalés ⚠️ dans la liste.']},
@@ -9961,7 +9962,7 @@ async function act(a,el,e){
   case 'age-ok':amAgSave();break;
   case 'ad-open':amAdOpen(ds_.id);break;
   case 'dp-add':amDpAct(-1);break;case 'dp-edit':amDpAct(+ds_.i);break;case 'dp-bil':amDpBilan();break;
-  case 'pv-add':amPvForm(null);break;case 'pv-open':amPvOpen(ds_.id,ds_.e||'');break;case 'pv-imp':amPvImport();break;
+  case 'pv-add':amPvForm(null,ds_.v==='g');break;case 'pv-tab':PV_TAB=ds_.v==='g'?'g':'p';render();break;case 'pv-open':amPvOpen(ds_.id,ds_.e||'');break;case 'pv-imp':amPvImport();break;
   case 'ad-send':amAdSend(ds_.id);break;
   case 'ad-save':amAdSave(ds_.id);break;
   case 'ad-edit':amAdEdit(ds_.id);break;
@@ -18750,14 +18751,18 @@ const AM_PVS=[['','— statut —'],['a','À contacter'],['d','Devis reçu'],['c
 const AM_PVT=['DJ / sono','Photobooth','Structure gonflable','Traiteur','Boissons / brasseur','Location de matériel','Animation','Photographe','Autre'];
 const amPvAll=()=>amItems('pv').sort((p,q)=>String(p.l||'Autre').localeCompare(String(q.l||'Autre'),'fr')||String(p.tx).localeCompare(String(q.tx),'fr'));
 const amPvM=it=>{try{return JSON.parse(it.bd||'{}')||{}}catch(e){return{}}};
-const amPvTypes=()=>{const o=AM_PVT.slice(0,-1);amItems('pv').forEach(i=>{if(i.l&&!o.includes(i.l)&&i.l!=='Autre')o.push(i.l)});o.push('Autre');return o};
-async function amPvForm(it){
- const m=it?amPvM(it):{};
- const v=await amForm(it?'✏️ Modifier le prestataire':'🤝 Nouveau prestataire','Une fiche une fois pour toutes : tu la retrouves ensuite dans chaque événement. Visible par le bureau seulement.',[{k:'tx',l:'Nom de la fiche (entreprise ou nom d’usage)',v:it?it.tx:'',ph:'DJ Joeffrey, Photobooth Party…'},{k:'l',l:'Type',t:'select',v:it?(it.l||'Autre'):'DJ / sono',o:amPvTypes().map(x=>[x,x]).concat([['+','＋ Autre type…']])},{k:'pn',l:'Prénom du contact',v:m.pn||''},{k:'nm',l:'Nom du contact',v:m.nm||''},{k:'so',l:'Société',v:m.so||''},{k:'tl',l:'Téléphone',v:m.tl||''},{k:'ml',l:'Mail',v:m.ml||''},{k:'ws',l:'Site web ou page',v:m.ws||''},{k:'ad',l:'Adresse',v:m.ad||'',ph:'12 rue des Lilas, 13100 Aix'},{k:'tf',l:'Tarif habituel',v:m.tf||'',ph:'350 € la soirée'},{k:'ac',l:'Acompte / paiement',v:m.ac||'',ph:'Acompte 100 € versé le 12/10'},{k:'st',l:'Statut',t:'select',v:m.st||'',o:AM_PVS},{k:'no',l:'Notes',t:'area',v:m.no||'',ph:'Ce qu’il faut savoir : matériel fourni, délai de réservation, point positif ou négatif…'}],it?'Enregistrer':'Créer');
+/* 2.82.298 : onglet « Gestion / gérants » à côté des prestataires (mairie, gérant de salle, base, banque…) */
+const AM_PVG=['Mairie','Gérant de salle','Commandement / base','Préfecture','Banque','Assurance','Fournisseur','Autre'];
+const amPvG=it=>amPvM(it).g==='1';
+let PV_TAB='p';
+const amPvTypes=g=>{const B=g?AM_PVG:AM_PVT,o=B.slice(0,-1);amItems('pv').filter(i=>!!amPvG(i)===!!g).forEach(i=>{if(i.l&&!o.includes(i.l)&&i.l!=='Autre')o.push(i.l)});o.push('Autre');return o};
+async function amPvForm(it,g0){
+ const m=it?amPvM(it):{},G=it?m.g==='1':!!g0;
+ const v=await amForm(it?(G?'✏️ Modifier le contact':'✏️ Modifier le prestataire'):(G?'🏛 Nouveau contact de gestion':'🤝 Nouveau prestataire'),G?'Mairie, gérant de salle, commandement, banque… : leurs coordonnées une fois pour toutes. Visible par le bureau seulement.':'Une fiche une fois pour toutes : tu la retrouves ensuite dans chaque événement. Visible par le bureau seulement.',[{k:'tx',l:G?'Nom de la fiche':'Nom de la fiche (entreprise ou nom d’usage)',v:it?it.tx:'',ph:G?'Mairie d’Istres, Gérant salle La Grange…':'DJ Joeffrey, Photobooth Party…'},{k:'l',l:'Type',t:'select',v:it?(it.l||'Autre'):(G?'Mairie':'DJ / sono'),o:amPvTypes(G).map(x=>[x,x]).concat([['+','＋ Autre type…']])},{k:'pn',l:'Prénom du contact',v:m.pn||''},{k:'nm',l:'Nom du contact',v:m.nm||''},{k:'so',l:G?'Service / fonction':'Société',v:m.so||'',ph:G?'Service des fêtes, secrétariat…':''},{k:'tl',l:'Téléphone',v:m.tl||''},{k:'ml',l:'Mail',v:m.ml||''},{k:'ws',l:'Site web ou page',v:m.ws||''},{k:'ad',l:'Adresse',v:m.ad||'',ph:'12 rue des Lilas, 13100 Aix'},].concat(G?[{k:'tf',l:'Horaires / disponibilités',v:m.tf||'',ph:'Lundi-vendredi 9h-12h'}]:[{k:'tf',l:'Tarif habituel',v:m.tf||'',ph:'350 € la soirée'},{k:'ac',l:'Acompte / paiement',v:m.ac||'',ph:'Acompte 100 € versé le 12/10'},{k:'st',l:'Statut',t:'select',v:m.st||'',o:AM_PVS}]).concat([{k:'no',l:'Notes',t:'area',v:m.no||'',ph:G?'Ce qu’il faut savoir : délai pour réserver la salle, papiers à fournir, clés…':'Ce qu’il faut savoir : matériel fourni, délai de réservation, point positif ou négatif…'}]),it?'Enregistrer':'Créer');
  if(!v)return null;
- if(v.l==='+'){const w=await amForm('＋ Nouveau type','Par exemple : Sécurité, Pompier, Décoration…',[{k:'n',l:'Type de prestataire',v:''}],'Créer');const n=w&&String(w.n||'').trim().slice(0,30);if(!n)return null;v.l=n}
+ if(v.l==='+'){const w=await amForm('＋ Nouveau type',G?'Par exemple : Office de tourisme, Pompiers, Syndic…':'Par exemple : Sécurité, Pompier, Décoration…',[{k:'n',l:G?'Type de contact':'Type de prestataire',v:''}],'Créer');const n=w&&String(w.n||'').trim().slice(0,30);if(!n)return null;v.l=n}
  const tx=String(v.tx||'').trim().slice(0,80);if(!tx){toast('Écris au moins un nom',2500);return null}
- const S=(x,n)=>String(x||'').trim().slice(0,n),bd=JSON.stringify({pn:S(v.pn,40),nm:S(v.nm,40),so:S(v.so,60),ad:S(v.ad,160),ac:S(v.ac,80),st:S(v.st,2),tl:S(v.tl,30),ml:S(v.ml,80),ws:S(v.ws,120),tf:S(v.tf,60),no:S(v.no,600)});
+ const S=(x,n)=>String(x||'').trim().slice(0,n),bd=JSON.stringify({pn:S(v.pn,40),nm:S(v.nm,40),so:S(v.so,60),ad:S(v.ad,160),ac:S(v.ac,80),st:S(v.st,2),tl:S(v.tl,30),ml:S(v.ml,80),ws:S(v.ws,120),tf:S(v.tf,60),no:S(v.no,600),g:G?'1':''});
  const o=Object.assign({},it||{id:amId(),kind:'pv',z:'b',x:0,d:'',w:'',qt:'',tm:'',pl:'',del:0},{tx,l:v.l||'Autre',bd});amItemSave(o);return o;
 }
 function amPvContact(it,ev){
@@ -18765,8 +18770,8 @@ function amPvContact(it,ev){
  return '<small>'+[it.l||'Autre',[m.pn,m.nm].filter(Boolean).join(' ')?esc([m.pn,m.nm].filter(Boolean).join(' ')):(m.so?esc(m.so):''),(AM_PVS.find(x=>x[0]===m.st&&x[0])||[])[1]||'',m.tl?'📞 '+esc(m.tl):'',n&&n.n?'📝 '+esc(n.n):''].filter(Boolean).join(' · ')+'</small>';
 }
 function amPvCard(){
- const L=amPvAll();
- let h='<div class="card"><h3>🤝 Prestataires</h3><p class="mut" style="margin:.2rem 0 .5rem;font-size:.88rem">DJ, photobooth, structure gonflable, traiteur… Une fiche par interlocuteur, créée une seule fois, avec ses coordonnées et ses notes. Dans un événement, « Importer un prestataire » le met en place d’un seul geste.</p><button class="btn pri blk" data-act="pv-add">＋ Nouveau prestataire</button></div>';
+ const A=amPvAll(),G=PV_TAB==='g',L=A.filter(i=>!!amPvG(i)===G),nG=A.filter(amPvG).length;
+ let h='<div class="card"><h3>'+(G?'🏛 Gestion / gérants':'🤝 Prestataires')+'</h3><div class="chips" style="margin:.2rem 0 .5rem"><button class="chip'+(G?'':' on')+'" data-act="pv-tab" data-v="p">🤝 Prestataires ('+(A.length-nG)+')</button><button class="chip'+(G?' on':'')+'" data-act="pv-tab" data-v="g">🏛 Gestion / gérants ('+nG+')</button></div><p class="mut" style="margin:.2rem 0 .5rem;font-size:.88rem">'+(G?'Mairie, gérant de salle, commandement, préfecture, banque, assurance… : les coordonnées des gens à joindre pour organiser, au même endroit.':'DJ, photobooth, structure gonflable, traiteur… Une fiche par interlocuteur, créée une seule fois, avec ses coordonnées et ses notes. Dans un événement, « Importer un prestataire » le met en place d’un seul geste.')+'</p><button class="btn pri blk" data-act="pv-add" data-v="'+(G?'g':'')+'">'+(G?'＋ Nouveau contact (mairie, gérant…)':'＋ Nouveau prestataire')+'</button></div>';
  if(!L.length)return h;
  const T=[...new Set(L.map(i=>i.l||'Autre'))];
  h+=T.map(t=>'<p class="lbl" style="margin:.7rem 0 .3rem">'+esc(t)+'</p>'+L.filter(i=>(i.l||'Autre')===t).map(i=>'<div class="am-it"><button class="am-itx" data-act="pv-open" data-id="'+esc(i.id)+'"><b>'+esc(i.tx)+'</b>'+amPvContact(i)+'</button></div>').join('')).join('');
@@ -18779,7 +18784,7 @@ async function amPvOpen(id,evId){
  if(ev&&n)btns.push({label:'💶 Coût et note pour cet événement',value:'note'},{label:'➖ Retirer de l’événement',value:'rm'});
  btns.push({label:'✏️ Modifier la fiche',value:'ed'},{label:'🗑 Supprimer la fiche',value:'del',cls:'dng'},{label:'Fermer',value:null});
  const row=(k,v)=>v?'<p style="margin:.15rem 0"><span class="mut">'+k+' :</span> <b>'+v+'</b></p>':'';
- const r=await ask({title:it.tx,html:'<p class="mut" style="margin:.1rem 0 .4rem">'+esc(it.l||'Autre')+'</p>'+row('Contact',esc([m.pn,m.nm].filter(Boolean).join(' ')))+row('Société',esc(m.so))+row('Statut',esc((AM_PVS.find(x=>x[0]===m.st&&x[0])||[])[1]||''))+row('Adresse',esc(m.ad))+row('Acompte',esc(m.ac))+row('Téléphone',esc(m.tl))+row('Mail',esc(m.ml))+row('Site',esc(m.ws))+row('Tarif habituel',esc(m.tf))+(n&&n.m?row('Coût pour cet événement',esc(amEur(n.m))):'')+(n&&n.n?row('Pour cet événement',esc(n.n)):'')+(m.no?'<p style="white-space:pre-wrap;margin:.5rem 0 0">'+esc(m.no)+'</p>':''),btns});
+ const r=await ask({title:it.tx,html:'<p class="mut" style="margin:.1rem 0 .4rem">'+esc(it.l||'Autre')+'</p>'+row('Contact',esc([m.pn,m.nm].filter(Boolean).join(' ')))+row('Société',esc(m.so))+row('Statut',esc((AM_PVS.find(x=>x[0]===m.st&&x[0])||[])[1]||''))+row('Adresse',esc(m.ad))+row('Acompte',esc(m.ac))+row('Téléphone',esc(m.tl))+row('Mail',esc(m.ml))+row('Site',esc(m.ws))+row(m.g==='1'?'Horaires':'Tarif habituel',esc(m.tf))+(n&&n.m?row('Coût pour cet événement',esc(amEur(n.m))):'')+(n&&n.n?row('Pour cet événement',esc(n.n)):'')+(m.no?'<p style="white-space:pre-wrap;margin:.5rem 0 0">'+esc(m.no)+'</p>':''),btns});
  if(r==='call')amOpen('tel:'+tel);else if(r==='sms')famSms({tel:m.tl},'');else if(r==='mail')amOpen('mailto:'+m.ml);else if(r==='web')window.open(ws,'_blank','noopener');else if(r==='map')window.open('https://maps.apple.com/?q='+encodeURIComponent(m.ad),'_blank','noopener');
  else if(r==='ed'){await amPvForm(it)}
  else if(r==='del'){const q=await ask({title:'Supprimer « '+it.tx+' » ?',text:'La fiche disparaît pour tout le bureau. Les événements où il figure gardent seulement son nom absent : retire-le d’abord si besoin.',btns:[{label:'🗑 Supprimer',value:'y',cls:'dng'},{label:'Annuler',value:null}]});if(q==='y')amItemSave(Object.assign({},it,{del:1}))}
