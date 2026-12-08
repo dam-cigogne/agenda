@@ -3292,7 +3292,7 @@ var Q=M["index"];window.QRCodeLib=Q;window.qrMatrix=function(txt,ec){var q=new Q
 (function(){
 'use strict';
 /* ========= Agenda · données, dates, récurrences, .ics, sauvegarde ========= */
-const APP_VERSION='2.82.274';
+const APP_VERSION='2.82.275';
 /* Appli « Amicale » : même code, publiée aussi sur dam-cigogne.github.io/amicale/ (seul l'onglet du groupe). Mémoire séparée : préfixe agd-am- */
 const AMI=/\/amicale(\/|$)/.test(location.pathname)||/[?&]amicale=1/.test(location.search);
 const P=AMI?'agd-am-':'agd-';
@@ -3300,6 +3300,7 @@ const K={data:P+'data',set:P+'settings',meta:P+'meta',fired:P+'fired',ms:P+'ms'}
 const BACKUP_FILE=AMI?'amicale-sauvegarde.json':'agenda-sauvegarde.json';
 const ICS_FILE='agenda.ics';
 const CHANGELOG=[
+{v:'2.82.275',d:'08/12/2026',items:['🎓 <b>Diplôme du membre du mois</b> : un thème différent chaque mois (🥂 nouvelle année, 🥞 Chandeleur, 🌷 printemps, 🐰 Pâques, 🌼 muguet, 🎸 fête de la musique, 🎆 14 juillet, 🏖️ vacances, ✏️ rentrée, 🎃 Halloween, 🍇 Beaujolais, 🎄 Noël) avec ses couleurs, ses décorations et sa petite phrase. Le texte pour l’IA reprend aussi le thème du mois.']},
 {v:'2.82.274',d:'08/12/2026',items:['🏆 Challenge : un membre qui a mis un autre nom dans son téléphone (ex. « sand » pour « Sand ») est bien reconnu : sa photo s’affiche et ses points sont regroupés']},
 {v:'2.82.273',d:'07/12/2026',items:['🔧 Petites corrections']},
 {v:'2.82.272',d:'04/12/2026',items:['📷 Projection de la réunion : les photos jointes aux messages de la boîte à idées s’affichent sur la diapo de l’idée (sur l’écran relié, la projection plein écran et les deux écrans)']},
@@ -20318,7 +20319,7 @@ async function amChDiploma(m,nm,sc){
 /* diplôme créé par une IA : on copie un texte à coller dans ChatGPT/Gemini, puis on place le logo du gagnant au centre de l'image obtenue */
 async function amChDiplomaAi(m,nm,sc){
  const a=amc(),P=amList().find(p=>p.n===nm)||{n:nm},col=P.col||'#6B4EFF',gn=(a&&a.nm)||'';
- const pr='Crée une affiche de diplôme élégante et festive, au format portrait A4. Écris ces textes en français, sans aucune faute : « DIPLÔME », « MEMBRE DU MOIS », « '+chName(m).toUpperCase()+' », « '+chDn(nm)+' », « pour son implication ('+sc+' point'+(sc>1?'s':'')+' d’activité) »'+(gn?', « '+gn+' »':'')+'. Style chaleureux, cadre doré, rubans, étoiles et confettis. Très important : laisse un grand cercle vide et uni au centre de l’image (environ un tiers de la largeur) : j’y placerai ensuite une photo ou un logo.';
+ const pr='Crée une affiche de diplôme élégante et festive, au format portrait A4. Écris ces textes en français, sans aucune faute : « DIPLÔME », « MEMBRE DU MOIS », « '+chName(m).toUpperCase()+' », « '+chDn(nm)+' », « pour son implication ('+sc+' point'+(sc>1?'s':'')+' d’activité) »'+(gn?', « '+gn+' »':'')+'. Style chaleureux et festif, '+dipTh(m).ai+', cadre doré, rubans et confettis. Ajoute aussi la phrase « '+dipTh(m).sub+' ». Très important : laisse un grand cercle vide et uni au centre de l’image (environ un tiers de la largeur) : j’y placerai ensuite une photo ou un logo.';
  let F=null,go=false;
  while(!go){
   const q=ask({title:'🤖 Diplôme avec une IA',html:'<p style="margin:.1rem 0 .5rem;font-size:.9rem;line-height:1.4">1. Copie le texte ci-dessous.<br>2. Colle-le dans ChatGPT ou Gemini (création d’image).<br>3. Enregistre l’image, puis choisis-la ici.</p><textarea id="chpr" readonly style="width:100%;height:8.5rem;font-size:.82rem;box-sizing:border-box">'+esc(pr)+'</textarea><div style="display:flex;gap:.4rem;flex-wrap:wrap;margin:.5rem 0"><a class="chip on" href="https://chatgpt.com/" target="_blank" rel="noopener">🤖 Ouvrir ChatGPT</a><a class="chip on" href="https://gemini.google.com/app" target="_blank" rel="noopener">✨ Ouvrir Gemini</a></div><p style="margin:.6rem 0 .2rem;font-size:.9rem"><b>Image obtenue :</b> <span id="chst">'+(F?'✔ choisie':'aucune')+'</span></p><input type="file" id="chfi" accept="image/*" style="width:100%">',btns:[{label:'📋 Copier le texte',value:'cp',cls:'pri'},{label:'📥 Coller l’image copiée',value:'pt'},{label:'➡️ Continuer',value:'go'},{label:'Fermer',value:null}]});
@@ -20345,27 +20346,47 @@ async function amChDiplomaAi(m,nm,sc){
  const r2=await pr2;
  if(r2==='ok'){const o=document.createElement('canvas');o.width=W;o.height=H;draw(o.getContext('2d'),W,H);chDipStore(m,o).then(k=>{if(k)toast('Diplôme gardé dans l’appli (Challenge)',3000)});o.toBlob(b=>{if(b)amSaveBlob(b,'Diplome-membre-du-mois-'+m+'.png','image/png')},'image/png')}
  try{URL.revokeObjectURL(url)}catch(e){}}
+/* 2.82.275 : un diplôme différent chaque mois (Noël, nouvelle année, Pâques, Halloween…) */
+const DIP_TH={
+ '01':{nm:'Nouvelle année',bg:['#0F1B3D','#26346B'],fr:'#E6C35C',t1:'#F7D774',t2:'#E8D9A8',tx:'#FFFFFF',ic:'🥂',de:['🎆','✨','🎉','⭐','🎊'],sub:'Bonne année ! Une année qui commence en beauté',ai:'thème Nouvel An : bleu nuit, or, feux d’artifice, coupes de champagne, confettis dorés'},
+ '02':{nm:'Chandeleur',bg:['#FFF1F4','#FFD3DE'],fr:'#E0557A',t1:'#B8325A',t2:'#C9577A',tx:'#3B1F2B',ic:'🥞',de:['❤️','🥞','💕','🍯','💗'],sub:'Doux et généreux comme une crêpe !',ai:'thème Chandeleur et Saint-Valentin : rose tendre, crêpes, petits cœurs'},
+ '03':{nm:'Printemps',bg:['#F1FBEA','#D4F0C2'],fr:'#5DAA45',t1:'#3E7D2B',t2:'#5B8F45',tx:'#24361C',ic:'🌷',de:['🌱','🌷','🐞','🌼','🦋'],sub:'Le printemps fleurit grâce à toi !',ai:'thème printemps : vert tendre, tulipes, bourgeons, papillons'},
+ '04':{nm:'Pâques',bg:['#FFF9E3','#EADCFB'],fr:'#B48AE0',t1:'#7B4FB0',t2:'#9A73C6',tx:'#33264A',ic:'🐰',de:['🥚','🐣','🍫','🐰','🌸'],sub:'Un membre en or… et en chocolat !',ai:'thème Pâques : pastels jaune et lilas, œufs décorés, lapins, chocolats'},
+ '05':{nm:'Muguet',bg:['#F4FFF6','#DDF5E3'],fr:'#4BAF7A',t1:'#2D7A52',t2:'#4E9A72',tx:'#1F3A2C',ic:'🌼',de:['🌸','🌼','🍀','🌿','🐝'],sub:'Ton porte-bonheur du mois de mai !',ai:'thème mai : muguet, fleurs blanches, vert frais, porte-bonheur'},
+ '06':{nm:'Fête de la musique',bg:['#FFF6E0','#FFD9A8'],fr:'#F08A24',t1:'#C25E00',t2:'#D97B22',tx:'#3B2410',ic:'🎸',de:['🎶','☀️','🎵','🎤','🌻'],sub:'Tu as mis le groupe en musique !',ai:'thème début d’été et fête de la musique : soleil, notes de musique, guitare, orange et jaune'},
+ '07':{nm:'Fête nationale',bg:['#F2F6FF','#FFE9EC'],fr:'#1F3FA6',t1:'#1F3FA6',t2:'#D6263A',tx:'#1B2440',ic:'🎆',de:['🎆','🇫🇷','⭐','🎇','🏖️'],sub:'Un feu d’artifice d’implication !',ai:'thème 14 juillet et vacances : bleu blanc rouge, feux d’artifice'},
+ '08':{nm:'Vacances',bg:['#E3FBFF','#FFF1CF'],fr:'#18A6B8',t1:'#0E7C8C',t2:'#2E9BAA',tx:'#163238',ic:'🏖️',de:['🌴','🍉','☀️','🐚','🍦'],sub:'Même en vacances, tu étais là !',ai:'thème vacances d’été : plage, palmiers, turquoise et sable'},
+ '09':{nm:'Rentrée',bg:['#FFF8EC','#F3E0C2'],fr:'#B5793A',t1:'#8A5420',t2:'#A86F35',tx:'#3A2814',ic:'✏️',de:['🍂','📚','✏️','🍎','🎒'],sub:'Premier de la classe pour la rentrée !',ai:'thème rentrée : crayons, cahiers, pommes, premières feuilles d’automne'},
+ '10':{nm:'Halloween',bg:['#2A1838','#4A2448'],fr:'#FF8A1F',t1:'#FF9B3A',t2:'#F7C69A',tx:'#FFFFFF',ic:'🎃',de:['🎃','👻','🦇','🍂','🕸️'],sub:'Terriblement efficace ce mois-ci !',ai:'thème Halloween et automne : citrouilles, chauves-souris, orange et violet foncé, amusant pas effrayant'},
+ '11':{nm:'Beaujolais nouveau',bg:['#FBF1EF','#EBD0D6'],fr:'#8C2340',t1:'#7A1E38',t2:'#94445A',tx:'#3A1820',ic:'🍇',de:['🍇','🍂','🍁','🥖','🧀'],sub:'Un grand cru, ce membre du mois !',ai:'thème novembre : raisins, feuilles d’automne, tons bordeaux, ambiance Beaujolais nouveau'},
+ '12':{nm:'Noël',bg:['#7E1420','#B3202E'],fr:'#E8C45A',t1:'#FFE08A',t2:'#F6D9A0',tx:'#FFFFFF',ic:'🎄',de:['🎄','🎅','❄️','🎁','⭐'],sub:'Le plus beau cadeau du mois, c’est toi !',ai:'thème Noël : rouge et or, sapin, flocons, cadeaux, étoiles'}};
+const dipTh=m=>DIP_TH[String(m||'').slice(5,7)]||DIP_TH['12'];
 async function amChDiplomaStd(m,nm,sc){
  const a=amc(),P=amList().find(p=>p.n===nm)||{n:nm},W=1240,H=1754,cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d'),col=P.col||'#6B4EFF';
- const bg=g.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#FFF9EA');bg.addColorStop(1,'#FBEBC8');g.fillStyle=bg;g.fillRect(0,0,W,H);
- g.strokeStyle='#C9971C';g.lineWidth=14;g.strokeRect(50,50,W-100,H-100);g.lineWidth=3;g.strokeRect(80,80,W-160,H-160);
- g.textAlign='center';g.fillStyle='#8A6410';
- g.font='140px serif';g.fillText('🏆',W/2,290);
- g.font='bold 120px Georgia,serif';g.fillStyle='#7A5608';g.fillText('DIPLÔME',W/2,470);
- g.font='italic 52px Georgia,serif';g.fillStyle='#8A6410';g.fillText('décerné au',W/2,550);
- g.font='bold 74px Georgia,serif';g.fillStyle='#2B2B2B';g.fillText('MEMBRE DU MOIS',W/2,650);
- g.font='60px Georgia,serif';g.fillStyle=col;g.fillText(chName(m).toUpperCase(),W/2,730);
- const cx=W/2,cy=1000,R=190;
+ const T=dipTh(m),EF='"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",serif';
+ const bg=g.createLinearGradient(0,0,W*.35,H);bg.addColorStop(0,T.bg[0]);bg.addColorStop(1,T.bg[1]);g.fillStyle=bg;g.fillRect(0,0,W,H);
+ {let sd=0;for(const c of m)sd=(sd*31+c.charCodeAt(0))>>>0;const rnd=()=>{sd=(sd*1103515245+12345)>>>0;return (sd>>>8)/16777216};g.textAlign='center';g.textBaseline='middle';
+  const spots=[];for(let k=0;k<40;k++){const x=rnd()<.5?140+rnd()*110:W-140-rnd()*110,y=170+rnd()*(H-340);if(spots.some(q=>Math.hypot(q[0]-x,q[1]-y)<120))continue;spots.push([x,y]);g.globalAlpha=.6+rnd()*.3;g.font=Math.round(50+rnd()*34)+'px '+EF;g.save();g.translate(x,y);g.rotate((rnd()-.5)*.7);g.fillText(T.de[k%T.de.length],0,0);g.restore()}g.globalAlpha=1;g.textBaseline='alphabetic'}
+ g.strokeStyle=T.fr;g.lineWidth=14;g.strokeRect(50,50,W-100,H-100);g.lineWidth=3;g.strokeRect(80,80,W-160,H-160);
+ g.textAlign='center';
+ const FT=(t,st,px,y,c,mw)=>{let f=px;g.font=st+' '+f+'px Georgia,serif';while(g.measureText(t).width>(mw||W-560)&&f>22){f-=2;g.font=st+' '+f+'px Georgia,serif'}g.fillStyle=c;g.fillText(t,W/2,y)};
+ g.font='130px '+EF;g.fillText(T.ic+' 🏆 '+T.ic,W/2,290);
+ g.font='bold 120px Georgia,serif';g.fillStyle=T.t1;g.fillText('DIPLÔME',W/2,470);
+ g.font='italic 52px Georgia,serif';g.fillStyle=T.t2;g.fillText('décerné au',W/2,550);
+ g.font='bold 74px Georgia,serif';g.fillStyle=T.tx;g.fillText('MEMBRE DU MOIS',W/2,650);
+ FT(chName(m).toUpperCase(),'',60,730,T.t1);FT('— '+T.nm+' —','italic',48,795,T.t2);
+ const cx=W/2,cy=1040,R=190;
  const drawAv=async()=>{g.save();g.beginPath();g.arc(cx,cy,R,0,7);g.closePath();g.clip();
   if(P.ph&&/^data:image\/jpeg;base64,/.test(P.ph)){try{const im=await new Promise((ok,ko)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=ko;i.src=P.ph});const q=Math.max(2*R/im.width,2*R/im.height);g.drawImage(im,cx-im.width*q/2,cy-im.height*q/2,im.width*q,im.height*q)}catch(e){g.fillStyle=col;g.fillRect(cx-R,cy-R,2*R,2*R)}}
   else{g.fillStyle=col;g.fillRect(cx-R,cy-R,2*R,2*R);g.fillStyle='#fff';g.textBaseline='middle';g.font=(P.ic?'230px serif':'bold 230px Georgia,serif');g.fillText(P.ic||String(P.sn||nm||'?').trim().charAt(0).toUpperCase(),cx,cy+10);g.textBaseline='alphabetic'}
-  g.restore();g.beginPath();g.arc(cx,cy,R,0,7);g.strokeStyle='#C9971C';g.lineWidth=12;g.stroke()};
+  g.restore();g.beginPath();g.arc(cx,cy,R,0,7);g.strokeStyle=T.fr;g.lineWidth=12;g.stroke()};
  await drawAv();
- let fs=96;g.font='bold '+fs+'px Georgia,serif';while(g.measureText(chDn(nm)).width>W-260&&fs>40){fs-=4;g.font='bold '+fs+'px Georgia,serif'}
- g.fillStyle='#2B2B2B';g.fillText(chDn(nm),W/2,1340);
- g.font='italic 46px Georgia,serif';g.fillStyle='#8A6410';g.fillText('pour son implication avec '+sc+' point'+(sc>1?'s':'')+' d’activité',W/2,1430);
- g.font='bold 54px Georgia,serif';g.fillStyle='#7A5608';g.fillText('Bravo et merci !',W/2,1520);
- g.font='38px Georgia,serif';g.fillStyle='#8A6410';g.fillText(((a&&a.em)||'')+' '+((a&&a.nm)||''),W/2,1620);
+ let fs=96;g.font='bold '+fs+'px Georgia,serif';while(g.measureText(chDn(nm)).width>W-560&&fs>40){fs-=4;g.font='bold '+fs+'px Georgia,serif'}
+ g.fillStyle=T.tx;g.fillText(chDn(nm),W/2,1330);
+ FT('pour son implication avec '+sc+' point'+(sc>1?'s':'')+' d’activité','italic',44,1415,T.t2);
+ FT(T.sub,'bold',48,1500,T.t1);
+ FT('Bravo et merci !','bold',46,1575,T.tx);
+ FT(((a&&a.em)||'')+' '+((a&&a.nm)||''),'',38,1650,T.t2);
  const sv0=await chDipStore(m,cv);if(sv0)toast('Diplôme gardé dans l’appli (Challenge)',3000);
  const pv=await ask({title:'🎓 Aperçu du diplôme',html:'<img alt="Aperçu du diplôme" src="'+cv.toDataURL('image/png')+'" style="width:100%;border-radius:.4rem;border:1px solid var(--line)">',btns:[{label:'💾 Enregistrer / partager',value:'ok',cls:'pri'},{label:'Fermer',value:null}]});
  if(pv==='ok')cv.toBlob(b=>{if(b)amSaveBlob(b,'Diplome-membre-du-mois-'+m+'.png','image/png')},'image/png')}
