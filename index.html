@@ -3302,7 +3302,7 @@ var Q=M["index"];window.QRCodeLib=Q;window.qrMatrix=function(txt,ec){var q=new Q
 (function(){
 'use strict';
 /* ========= Agenda · données, dates, récurrences, .ics, sauvegarde ========= */
-const APP_VERSION='2.82.305';
+const APP_VERSION='2.82.306';
 /* Appli « Amicale » : même code, publiée aussi sur dam-cigogne.github.io/amicale/ (seul l'onglet du groupe). Mémoire séparée : préfixe agd-am- */
 const AMI=/\/amicale(\/|$)/.test(location.pathname)||/[?&]amicale=1/.test(location.search);
 const P=AMI?'agd-am-':'agd-';
@@ -3310,6 +3310,7 @@ const K={data:P+'data',set:P+'settings',meta:P+'meta',fired:P+'fired',ms:P+'ms'}
 const BACKUP_FILE=AMI?'amicale-sauvegarde.json':'agenda-sauvegarde.json';
 const ICS_FILE='agenda.ics';
 const CHANGELOG=[
+{v:'2.82.306',d:'08/12/2026',items:['🏢 <b>Export rangé par service</b> : quand la liste est triée par service, « Exporter cette liste » (Excel, PDF, Word, envoi) met une ligne de titre en gras pour chaque service, avec le nombre de personnes, puis les noms du service.']},
 {v:'2.82.305',d:'08/12/2026',items:['🏢 <b>Trier par service</b> dans « Filtrer et trier » : la liste est rangée par service, avec un titre et le nombre de personnes pour chacun. Se combine avec les filtres (ex. « Coffret à remettre » + tri par service = qui livrer, service par service) et l’export Excel.']},
 {v:'2.82.304',d:'08/12/2026',items:['🖨 <b>Bulletins signés : un seul PDF léger</b> pour les imprimer ou se les envoyer par mail (au lieu d’un ZIP de 38 Mo). Triés par nom, coupés en parties de moins de 18 Mo si besoin ; chaque partie s’envoie d’un toucher (Mail, Imprimer, Fichiers). Le ZIP « un PDF par personne » reste disponible.']},
 {v:'2.82.303',d:'08/12/2026',items:['🎁 <b>Filtres du cadeau de l’année</b> dans « Filtrer et trier » : « à remettre (éligibles) » = inscrits avant la date limite et pas encore reçu ; « 🚫 Pas éligibles » = inscrits après la date. Avec export Excel et badges comme les autres filtres.','🎁 Dans « Cadeaux de l’amicale », trois raccourcis avec leur nombre : « À remettre », « Reçu », « Pas éligibles » ouvrent directement la liste filtrée.']},
@@ -17148,7 +17149,7 @@ const amX=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;',
 const amCol=n=>{let s2='';n++;while(n>0){const m=(n-1)%26;s2=String.fromCharCode(65+m)+s2;n=Math.floor((n-1)/26)}return s2};
 function amXlsx(rows,sheet){
  const wc=[];rows.forEach(r=>r.forEach((v,k)=>{wc[k]=Math.min(60,Math.max(wc[k]||8,String(v==null?'':v).length+2))}));
- const sd=rows.map((r,i)=>'<row r="'+(i+1)+'">'+r.map((v,k)=>{const ref=amCol(k)+(i+1),st=i===1||(i===0&&rows.length&&r.length===1)?' s="1"':'';return (typeof v==='number'&&isFinite(v))?'<c r="'+ref+'"'+st+'><v>'+v+'</v></c>':'<c r="'+ref+'" t="inlineStr"'+st+'><is><t xml:space="preserve">'+amX(v)+'</t></is></c>'}).join('')+'</row>').join('');
+ const sd=rows.map((r,i)=>'<row r="'+(i+1)+'">'+r.map((v,k)=>{const ref=amCol(k)+(i+1),st=i===1||(i===0&&rows.length&&r.length===1)||(/^🏢 /.test(String(r[0]||''))&&r.slice(1).every(x=>x===''))?' s="1"':'';return (typeof v==='number'&&isFinite(v))?'<c r="'+ref+'"'+st+'><v>'+v+'</v></c>':'<c r="'+ref+'" t="inlineStr"'+st+'><is><t xml:space="preserve">'+amX(v)+'</t></is></c>'}).join('')+'</row>').join('');
  const H='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
  return amZip([
   {n:'[Content_Types].xml',d:H+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>'},
@@ -17914,7 +17915,7 @@ async function amExport(title,rows,base){
  if(r==='x')await amSaveBlob(amXlsx(rows,title),base+'.xlsx','application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
  else if(r==='w')await amSaveBlob(amDocx(title,rows),base+'.docx','application/vnd.openxmlformats-officedocument.wordprocessingml.document');
  else if(r==='c')await amFileOut(base+'.csv',amCsv(rows));
- else if(r==='p'){const G=rows.filter(x=>x.length>1),keep=(G[0]||[]).map((_,c)=>G.slice(1).some(x=>x[c]!=null&&String(x[c]).trim()!==''));const tb='<table class="amp-t amp-g">'+G.map(x=>x.filter((_,c)=>keep[c]!==false)).map((x,i)=>'<tr>'+x.map(v=>(i===0?'<th>':'<td>')+esc(v==null?'':v)+(i===0?'</th>':'</td>')).join('')+'</tr>').join('')+'</table>',pre=rows.filter(x=>x.length===1).map(x=>'<p>'+esc(x[0])+'</p>').join('');amPdf(amDocFrame(title,'',pre+tb),base+'.pdf')}
+ else if(r==='p'){const G=rows.filter(x=>x.length>1),keep=(G[0]||[]).map((_,c)=>G.slice(1).some(x=>x[c]!=null&&String(x[c]).trim()!==''));const tb='<table class="amp-t amp-g">'+G.map(x=>x.filter((_,c)=>keep[c]!==false)).map((x,i)=>(/^🏢 /.test(String(x[0]||''))&&x.slice(1).every(v=>v==='')?'<tr><td colspan="'+x.length+'" style="font-weight:800;background:#ede9fe">'+esc(x[0])+'</td></tr>':'<tr>'+x.map(v=>(i===0?'<th>':'<td>')+esc(v==null?'':v)+(i===0?'</th>':'</td>')).join('')+'</tr>')).join('')+'</table>',pre=rows.filter(x=>x.length===1).map(x=>'<p>'+esc(x[0])+'</p>').join('');amPdf(amDocFrame(title,'',pre+tb),base+'.pdf')}
 }
 
 /* ---- bulletin d'adhésion signable au doigt ---- */
@@ -19289,7 +19290,10 @@ function amAmExport(sub,mode){
  const L=amAmSorted(sub||amItems('am'));if(!L.length){toast('Liste vide');return}
  const fr=d=>d?new Date(d+'T12:00').toLocaleDateString('fr-FR'):'';
  const rows=[[amGW(),'Nom','Prénom',amWC('s'),'N° badge','Catégorie','Cotisation payée','Moyen de paiement','Prix payé','Date paiement','Encaissé par','Coffret 8 ans','Patch reçu','Service','Régime particulier','Mail','Téléphone','Adhésion','Notes']].concat(L.map(m=>{const o=m.o||{},ps=amNomSplit(m.tx);return [o.gr||'',ps[1],ps[0],o.st?'':'Oui',o.bg||'',(amCT().find(x=>x[0]===o.ct)||[])[1]||'',o.cf==='1'?'Oui':'Non',amPmLb(o.pm),o.pa||'',fr(o.pd),o.pb||'',o.k8==='1'?'Oui':'',o.pc==='1'?'OK':'',o.sv||'',o.rg||'',o.ml||'',o.tl||'',m.d||'',m.bd||'']}));
- const ttl=amWC('p')+(sub?' (sélection : '+L.length+')':'');if(mode==='s'){amSendTo(ttl,rows);return}amExport(ttl,rows,amW('p').replace(/\s+/g,'-')+'-'+today());
+ /* 2.82.306 : triée par service → l’export est rangé par service, avec une ligne de titre (en gras) pour chacun */
+ if(AM_SORT==='sv'&&rows.length>1){const W=rows[0].length,H=rows[0],B=rows.slice(1),R=[H];let cur=null;const cnt={};L.forEach(m=>{const k=norm(String((m.o||{}).sv||'').trim());cnt[k]=(cnt[k]||0)+1});
+  L.forEach((m,i)=>{const sv=String((m.o||{}).sv||'').trim(),k=norm(sv);if(k!==cur){cur=k;R.push(['🏢 '+(sv||'Sans service')+' · '+cnt[k]+' personne'+(cnt[k]>1?'s':'')].concat(Array(W-1).fill('')))}R.push(B[i])});rows.length=0;rows.push(...R)}
+ const ttl=amWC('p')+(sub?' (sélection : '+L.length+')':'')+(AM_SORT==='sv'?' par service':'');if(mode==='s'){amSendTo(ttl,rows);return}amExport(ttl,rows,amW('p').replace(/\s+/g,'-')+'-'+today());
 }
 /* ---- suivi d'un événement : inscrits, présence, tickets, paiement ---- */
 /* 2.82.55 : « néant », « aime tout », « rien »… = pas de régime particulier */
