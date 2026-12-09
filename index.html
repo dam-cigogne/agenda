@@ -3302,7 +3302,7 @@ var Q=M["index"];window.QRCodeLib=Q;window.qrMatrix=function(txt,ec){var q=new Q
 (function(){
 'use strict';
 /* ========= Agenda · données, dates, récurrences, .ics, sauvegarde ========= */
-const APP_VERSION='2.82.312';
+const APP_VERSION='2.82.313';
 /* Appli « Amicale » : même code, publiée aussi sur dam-cigogne.github.io/amicale/ (seul l'onglet du groupe). Mémoire séparée : préfixe agd-am- */
 const AMI=/\/amicale(\/|$)/.test(location.pathname)||/[?&]amicale=1/.test(location.search);
 const P=AMI?'agd-am-':'agd-';
@@ -3310,6 +3310,7 @@ const K={data:P+'data',set:P+'settings',meta:P+'meta',fired:P+'fired',ms:P+'ms'}
 const BACKUP_FILE=AMI?'amicale-sauvegarde.json':'agenda-sauvegarde.json';
 const ICS_FILE='agenda.ics';
 const CHANGELOG=[
+{v:'2.82.313',d:'09/12/2026',items:['📄 <b>Bulletin vierge sur moins de pages</b> : les blancs sont retirés et la fin du règlement partage la feuille avec le cadre à remplir (ex. 2 pages au lieu de 3). Meilleure qualité d’impression.']},
 {v:'2.82.312',d:'09/12/2026',items:['📄 <b>Bulletin d’adhésion vierge à imprimer</b> : ton modèle de la saison, sans nom ni date, à remplir au stylo. Bouton « 📄 Bulletin vierge » dans « Adhésion par QR code » et dans la tuile « Bulletin à signer ». À imprimer tout de suite ou à envoyer par mail.']},
 {v:'2.82.311',d:'09/12/2026',items:['🛠 <b>Bulletins archivés</b> : une personne dont le bulletin signé a été archivé (ZIP) puis retiré de l’appli compte de nouveau comme « signé ». Elle ne revient plus dans « à faire signer » ni dans la tuile « Bulletin à signer ».']},
 {v:'2.82.310',d:'09/12/2026',items:['💾 <b>Bulletins : « Tout enregistrer sur le téléphone »</b>. Un seul ZIP complet (sans découpage) à ranger dans Fichiers, sur l’iPhone ou iCloud Drive, en plus des parties pour le mail.','🔧 Les boutons du bas d’une fenêtre ne sont plus bloqués par un message « en cours… » resté affiché.','📤 <b>Exporter une liste : choisis le contenu</b>. Complet, « Liste de noms seulement » (grade, nom, prénom ; en PDF sur 3 ou 4 colonnes avec une case à cocher et un numéro) ou « Choisir les colonnes » (choix retenu). Papier A4 ou A3 pour le PDF.']},
@@ -16354,7 +16355,16 @@ function amBsBlankHtml(){const a=amc();if(!a)return null;const sa=amSaCur(),b=am
  return amDocFrame(b.ti,'',body)}
 async function amBsBlank(){const h=amBsBlankHtml();if(!h)return;
  const pr=ask({title:'📄 Bulletin d’adhésion vierge',html:'<p class="mut" style="margin:.1rem 0 .5rem;font-size:.85rem">Saison '+esc(amSaCur())+', à remplir au stylo. Imprime-le autant de fois que tu veux.</p>'+amBsPaper(h),btns:[{label:'🖨 Imprimer',value:'print',cls:'pri'},{label:'✉️ Envoyer par mail (pour l’imprimer ailleurs)',value:'mail'},{label:'Fermer',value:null}]});
- amBsFit();const r=await pr,nf='Bulletin adhesion vierge '+amSaCur()+'.pdf';if(r==='print')amPdf(h,nf);else if(r==='mail')amPdfMail(h,nf)}
+ amBsFit();const r=await pr,nf='Bulletin adhesion vierge '+amSaCur()+'.pdf';if(!r)return;
+ /* 2.82.313 : pages tassées (blancs retirés, fin du règlement + cadre à remplir sur la même feuille) */
+ let f;try{toast('Préparation du PDF…',30000);
+  if(!document.getElementById('amr-fit-st')){const st=document.createElement('style');st.id='amr-fit-st';st.textContent='body.amr-fit .amr-pg{font-size:12.5px!important;line-height:1.27!important;padding:34px 46px 30px 52px!important}body.amr-fit2 .amr-pg{font-size:11.6px!important;line-height:1.22!important}';document.head.appendChild(st)}
+  let P=await amPdfPages(h);const n0=P.length;
+  /* pas assez ? on resserre un peu le texte (2 crans au plus) pour gagner une page */
+  if(n0>1&&/class="amr/.test(h))for(const cl of [['amr-fit'],['amr-fit','amr-fit2']]){document.body.classList.add(...cl);try{const h2=amBsBlankHtml(),P2=h2?await amPdfPages(h2):null;if(P2&&P2.length<n0){P=P2;break}}finally{document.body.classList.remove('amr-fit','amr-fit2')}}
+  const Q=await amBsCompact(P,1);f=new File([pdfFromJpegs(Q)],nf,{type:'application/pdf'});toast('✅ PDF prêt : '+Q.length+' page'+(Q.length>1?'s':''),2500)}catch(e){toast('PDF impossible ici',4000);return}
+ for(;;){const r2=await ask({title:'📄 Bulletin vierge prêt',text:'Touche le bouton puis choisis '+(r==='mail'?'« Mail »':'« Imprimer »')+' (ou Enregistrer dans Fichiers…).',btns:[{label:r==='mail'?'✉️ Envoyer le PDF':'🖨 Imprimer / Partager le PDF',value:'s',cls:'pri'},{label:'Fermer',value:null}]});if(!r2)return;
+  try{if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],title:f.name});else await amSaveBlob(f,f.name,'application/pdf')}catch(e){if(!(e&&e.name==='AbortError'))await amSaveBlob(f,f.name,'application/pdf')}}}
 async function amAqPaper(id){const a=amc(),m=a&&a.it&&a.it[id],h=amAqPaperHtml(id);if(!m||!h)return;
  const pr=ask({title:'🖨 Bulletin papier de '+m.tx,html:'<p class="mut" style="margin:.1rem 0 .5rem;font-size:.85rem">Déjà rempli avec ses infos. Imprime-le, elle signe au stylo. Ensuite touche « ✓ Signé sur papier » pour le noter dans sa fiche.</p>'+amBsPaper(h),btns:[{label:'🖨 Imprimer',value:'print',cls:'pri'},{label:'✓ Signé sur papier',value:'done'},{label:'Fermer',value:null}]});
  amBsFit();const r=await pr;if(r==='print')amPdf(h,'bulletin-'+amSlug(m.tx)+'.pdf');else if(r==='done')amAqPaperDone(id)}
@@ -18291,14 +18301,14 @@ let BS_OC=0;function amBsOrphanClean(){const a=amc();if(!a||!a.kB||BS_OC>Date.no
  const ids=[...new Set(Object.values(it).filter(i=>i&&i.kind==='bs'&&!i.del&&i.w&&(!it[i.w]||it[i.w].del)&&it[i.w]).map(i=>i.w))];
  if(ids.length&&amBsDropFor(ids)){amSave();setTimeout(()=>amFlush(),50)}}
 /* 2.82.304 : tous les bulletins signés dans UN PDF léger, prêt à imprimer ou à envoyer par mail (coupé en parties si besoin) */
-async function amBsCompact(P){
+async function amBsCompact(P,hq){
  /* 2.82.307 : les pages d’un bulletin sont « tassées » : on enlève le blanc et on met les morceaux l’un sous l’autre sur une même feuille quand ils tiennent (ex. fin du règlement + signatures = 1 seule feuille) */
- const PW=1000,PH=1414,MG=36,GAP=20;
+ const PW=hq?1240:1000,PH=Math.round(PW*1.414),MG=hq?44:36,GAP=hq?24:20;
  const toCanvas=async pg=>{const u=URL.createObjectURL(new Blob([pg.jpg],{type:'image/jpeg'}));try{const im=await loadImg(u),W=PW,H=Math.round(pg.h*W/pg.w),c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,W,H);g.drawImage(im,0,0,W,H);return c}finally{URL.revokeObjectURL(u)}};
  const crop=c=>{const g=c.getContext('2d'),D=g.getImageData(0,0,c.width,c.height).data,W=c.width;let t=-1,b=-1;for(let y=0;y<c.height;y+=2){let ink=0;for(let x=8;x<W-8;x+=3){const q=(y*W+x)*4;if(D[q]+D[q+1]+D[q+2]<640){ink++;if(ink>1)break}}if(ink>1){if(t<0)t=y;b=y}}if(t<0)return null;t=Math.max(0,t-18);b=Math.min(c.height,b+18);const o=document.createElement('canvas');o.width=W;o.height=b-t;o.getContext('2d').drawImage(c,0,t,W,b-t,0,0,W,b-t);return o};
- const toJpg=c=>{const bin=atob(c.toDataURL('image/jpeg',0.5).split(',')[1]),j=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)j[i]=bin.charCodeAt(i);return {jpg:j,w:c.width,h:c.height}};
+ const toJpg=c=>{const bin=atob(c.toDataURL('image/jpeg',hq?0.85:0.5).split(',')[1]),j=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)j[i]=bin.charCodeAt(i);return {jpg:j,w:c.width,h:c.height}};
  const pack=crops=>{const out=[];let cur=[],hh=MG;const flush=()=>{if(!cur.length)return;const c=document.createElement('canvas');c.width=PW;c.height=PH;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,PW,PH);const tot=cur.reduce((v,x)=>v+x.height,0)+GAP*(cur.length-1),kz=Math.min(1,(PH-2*MG)/tot),wz=Math.round(PW*kz),xz=Math.round((PW-wz)/2);let y=MG;cur.forEach(x=>{const hz=Math.round(x.height*kz);g.drawImage(x,xz,y,wz,hz);y+=hz+Math.round(GAP*kz)});out.push(toJpg(c));cur=[];hh=MG};
-  crops.forEach(x=>{if(x.height>PH-2*MG){flush();const k2=(PH-2*MG)/x.height,c=document.createElement('canvas');c.width=PW;c.height=PH;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,PW,PH);const w2=Math.round(PW*k2);g.drawImage(x,Math.round((PW-w2)/2),MG,w2,PH-2*MG);out.push(toJpg(c));return}if(cur.length&&hh+x.height>MG+(PH-2*MG)*1.2)flush();cur.push(x);hh+=x.height+GAP});flush();return out};
+  crops.forEach(x=>{if(x.height>PH-2*MG){flush();const k2=(PH-2*MG)/x.height,c=document.createElement('canvas');c.width=PW;c.height=PH;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,PW,PH);const w2=Math.round(PW*k2);g.drawImage(x,Math.round((PW-w2)/2),MG,w2,PH-2*MG);out.push(toJpg(c));return}if(cur.length&&hh+x.height>MG+(PH-2*MG)*(hq?1.3:1.2))flush();cur.push(x);hh+=x.height+GAP});flush();return out};
  const shrinkAll=async P=>{const C=[];for(const pg of P){const c=await toCanvas(pg),x=crop(c);if(x)C.push(x)}return pack(C)};
  return shrinkAll(P)}
 const amBsFn=t=>(String(t||'').replace(/[\\/:*?"<>|#%\u0000-\u001f]+/g,' ').replace(/\s+/g,' ').trim().slice(0,60)||'Sans nom');
