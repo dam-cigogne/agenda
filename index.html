@@ -3302,7 +3302,7 @@ var Q=M["index"];window.QRCodeLib=Q;window.qrMatrix=function(txt,ec){var q=new Q
 (function(){
 'use strict';
 /* ========= Agenda · données, dates, récurrences, .ics, sauvegarde ========= */
-const APP_VERSION='2.82.314';
+const APP_VERSION='2.82.315';
 /* Appli « Amicale » : même code, publiée aussi sur dam-cigogne.github.io/amicale/ (seul l'onglet du groupe). Mémoire séparée : préfixe agd-am- */
 const AMI=/\/amicale(\/|$)/.test(location.pathname)||/[?&]amicale=1/.test(location.search);
 const P=AMI?'agd-am-':'agd-';
@@ -3310,6 +3310,7 @@ const K={data:P+'data',set:P+'settings',meta:P+'meta',fired:P+'fired',ms:P+'ms'}
 const BACKUP_FILE=AMI?'amicale-sauvegarde.json':'agenda-sauvegarde.json';
 const ICS_FILE='agenda.ics';
 const CHANGELOG=[
+{v:'2.82.315',d:'09/12/2026',items:['📦 <b>Bulletin archivé bien visible</b> : dans la fiche, « ✅ Signé le … · archivé le … par (ton nom) ». Dans les listes : « 📦 bulletin signé et archivé par … ». « Faire signer » n’est plus proposé. Choix « ↩︎ Pas archivé » pour revenir en arrière.']},
 {v:'2.82.314',d:'09/12/2026',items:['📄 <b>Bulletin vierge en 2 pages</b> : les sauts de page forcés du modèle sont ignorés sur la version vierge. Le texte s’enchaîne et le cadre à remplir suit la fin du règlement (aperçu et PDF).']},
 {v:'2.82.313',d:'09/12/2026',items:['📄 <b>Bulletin vierge sur moins de pages</b> : les blancs sont retirés et la fin du règlement partage la feuille avec le cadre à remplir (ex. 2 pages au lieu de 3). Meilleure qualité d’impression.']},
 {v:'2.82.312',d:'09/12/2026',items:['📄 <b>Bulletin d’adhésion vierge à imprimer</b> : ton modèle de la saison, sans nom ni date, à remplir au stylo. Bouton « 📄 Bulletin vierge » dans « Adhésion par QR code » et dans la tuile « Bulletin à signer ». À imprimer tout de suite ou à envoyer par mail.']},
@@ -17993,7 +17994,7 @@ const amBsSa=o=>o&&o.bs?(o.bsa||(/^\d{4}-\d\d/.test(o.bs)?amSaOf(o.bs):amSaCur()
 /* 2.82.292 : bulletin de la saison signé ? (dans l’appli, ou noté « signé sur papier ») */
 const amBsOk=m=>{try{const o=(m&&m.o)||{},sac=amSaCur(),sg=amSg()[m.id];return !!(sg&&((sg.f&&sg.f.sa)||amSaOf(sg.at))===sac)||(o.bp==='1'&&amBsSa(o)===sac)||(o.ba==='1'&&(!o.bs||amBsSa(o)===sac))}catch(e){return false}};
 const amNoSg=m=>(m.o||{}).cf==='1'&&!amBsOk(m);
-function amBsLbl(o){if(!o||!o.bs)return '';const sa=amBsSa(o),cur=amSaCur();if(sa!==cur)return '📝 bulletin '+esc(sa)+' · à refaire pour '+esc(cur);return o.ba?'📝 bulletin archivé':o.bp==='1'?'📝 bulletin papier ✓':'📝 bulletin ✓'}
+function amBsLbl(o){if(!o||!o.bs)return '';const sa=amBsSa(o),cur=amSaCur();if(sa!==cur)return '📝 bulletin '+esc(sa)+' · à refaire pour '+esc(cur);return o.ba?'📦 bulletin signé et archivé'+(o.bab?' par '+esc(String(o.bab).split(/\s+/)[0]):''):o.bp==='1'?'📝 bulletin papier ✓':'📝 bulletin ✓'}
 /* « DUPONT Jean » → ['Jean','DUPONT'] */
 /* 2.82.176 : prénom pour « Bonjour … » : enlève le grade devant (ADC, Adjudant-chef, Sergent…), puis garde le prénom (« ADC VERGEAU Damien » → « Damien ») */
 function amPren(t,sn){if(sn&&String(sn).trim())return String(sn).trim();let w=String(t||'').trim().split(/\s+/).filter(Boolean);const isG=x=>{const n=norm(x);if(!n)return false;return !!(typeof AM_GRAB!=='undefined'&&AM_GRAB[n.replace(/[^a-z0-9]/g,'')])||AM_GR.some(g=>norm(g)===n)};
@@ -18340,6 +18341,9 @@ async function amBsPickPrint(L){const S=amBsSort(L),sel=new Set(),h=e=>{const c=
 async function amBsArchive(){
  const a=amc();if(!a||!a.apriv)return;
  const L=amBsLive();
+ /* 2.82.315 : bulletins déjà archivés sans le nom de qui l’a fait → le noter d’un coup */
+ {const sac=amSaCur(),me=(a.me&&a.me.n)||'',NB=amAms().filter(m=>{const o=m.o||{};return o.ba==='1'&&!o.bab&&(!o.bs||amBsSa(o)===sac)});
+  if(NB.length&&me&&await ask({title:'📦 '+NB.length+' bulletin'+(NB.length>1?'s':'')+' archivé'+(NB.length>1?'s':'')+' sans nom',text:'Ils ont été archivés avant que l’appli note qui l’a fait. Noter « archivé par '+me+' » sur ces fiches ?',btns:[{label:'✍️ Oui, c’est moi',value:1,cls:'pri'},{label:'Non',value:0}]})){NB.forEach(m=>amItemSave(Object.assign({},m,{o:Object.assign({},m.o||{},{bab:me,bad:(m.o||{}).bad||today()})})));toast('✅ Noté sur '+NB.length+' fiche'+(NB.length>1?'s':''),2500)}}
  if(!L.length){toast('Aucun bulletin à archiver',3000);return}
  if(L.length>150)toast('Le ZIP prendra les 150 premiers (ordre alphabétique) : refais-le ensuite pour les suivants',5000);
  const r=await ask({title:'🗄 Archiver les bulletins signés',text:L.length+' bulletin'+(L.length>1?'s':'')+' signé'+(L.length>1?'s':'')+'. Tu peux faire un seul PDF pour tout imprimer, un ZIP avec un PDF par personne (nommé « NOM Prénom », rangés par ordre alphabétique), ou imprimer seulement les personnes que tu choisis. Ensuite tu pourras les supprimer de l’appli pour libérer la place : les fiches des amicalistes restent.',btns:[{label:'🖨 Un seul PDF léger (imprimer / mail)',value:'p',cls:'pri'},{label:'🗄 ZIP : un PDF par personne',value:'y'},{label:'👤 Imprimer une ou plusieurs personnes…',value:'u'},{label:'Annuler',value:null}]});
@@ -18367,7 +18371,7 @@ async function amBsArchive(){
   if(demo){delete (window.__bsd||{})[bi.w];continue}
   if(S.amSg&&S.amSg[bi.w])delete S.amSg[bi.w];
   amItemSave(Object.assign({},bi,{del:1,sg:'',bd:''}));
-  if(m){const o=m.o||{},dd=String(o.bs||bi.d||today()).slice(0,10);amItemSave(Object.assign({},m,{o:Object.assign({},o,{ba:'1',bs:dd,bsa:o.bsa||amSaOf(dd)})}))}}
+  if(m){const o=m.o||{},dd=String(o.bs||bi.d||today()).slice(0,10);amItemSave(Object.assign({},m,{o:Object.assign({},o,{ba:'1',bs:dd,bsa:o.bsa||amSaOf(dd),bad:today(),bab:(a.me&&a.me.n)||''})}))}}
  amSave();render();toast(files.length+' bulletins supprimés de l’appli',4000);
 }
 const AM_KL={pv:'prestataire',cd:'cadeau',ag:'compte rendu d’AG',tk:'tâche',co:'article',ev:'agenda',ee:'événement',nt:'note',am:'amicaliste',bs:'bulletin',bm:'modèle de bulletin',po:'affiche',ad:'document',tp:'modèle d’événement',sk:'article de stock'};
@@ -19176,13 +19180,16 @@ async function amAmEdit(id){
   {k:'cf',l:'Cotisation',t:'select',v:o.cf||'0',o:[['0','Non payée'],['1','Payée']]},{k:'pm',l:'Payée par',t:'select',v:o.pm||'',o:AM_PM},{k:'pa',l:'Prix payé (€)',v:o.pa||'',ph:'20'},{k:'pc',l:'Patch reçu',t:'select',v:o.pc||'0',o:[['0','Non'],['1','Oui']]},{k:'pd',l:'Payée le',t:'date',v:o.pd||''},{k:'pb',l:'Encaissé par',v:o.pb||'',ph:'Rempli tout seul quand tu coches « Payée »'},{k:'rg',l:'Régime particulier',v:o.rg||'',ph:'Halal, végétarien, allergie aux arachides…'},{k:'sv',l:'Service',v:o.sv||''},{k:'tl',l:'📞 Téléphone',v:o.tl||'',ph:'06 12 34 56 78',t:'tel'},{k:'ml',l:'✉️ Mail',v:o.ml||'',ph:'prenom.nom@exemple.fr',t:'email'},{k:'bg',l:'N° de badge',v:o.bg||'',ph:'24612'},{k:'k8',l:(amK8No(m)?amK8Msg(m)+' — ':'🎁 ')+amK8L()+' reçu ?',t:'select',v:o.k8==='1'?'1':'0',o:[['0','Non, pas encore'],['1','Oui, reçu']]}];
  F.splice(2,0,{k:'wa',l:'📱 Groupe WhatsApp',t:'select',v:o.wa||'',o:Object.entries(AM_WA).map(([k,l])=>[k,l])});
  const sac=amSaCur(),sgc=m&&amSg()[m.id],appOk=!!(sgc&&((sgc.f&&sgc.f.sa)||amSaOf(sgc.at))===sac&&o.bp!=='1');
- if(!appOk)F.push({k:'bp',l:'Bulletin '+sac+' signé sur papier',t:'select',v:(o.bp==='1'&&amBsSa(o)===sac)?'1':'0',o:[['0','Non'],['1','Oui (déjà rempli à la main)']]});
+ const arch=!appOk&&o.bp!=='1'&&o.ba==='1'&&(!o.bs||amBsSa(o)===sac);
+ /* 2.82.315 : bulletin archivé bien visible dans la fiche (date + qui), avec retour possible */
+ if(arch)F.push({k:'bax',l:'📦 Bulletin '+sac,t:'select',v:'1',o:[['1','✅ Signé'+(o.bs&&/^\d{4}-/.test(o.bs)?' le '+amFr(o.bs):'')+' · archivé'+(o.bad?' le '+amFr(o.bad):'')+(o.bab?' par '+o.bab:'')+' (PDF dans le ZIP)']].concat(!o.bab&&a.me&&a.me.n?[['2','✍️ Noter : archivé par moi ('+a.me.n+')']]:[],[['0','↩︎ Pas archivé : à refaire signer']])});
+ else if(!appOk)F.push({k:'bp',l:'Bulletin '+sac+' signé sur papier',t:'select',v:(o.bp==='1'&&amBsSa(o)===sac)?'1':'0',o:[['0','Non'],['1','Oui (déjà rempli à la main)']]});
  F.splice(1,0,{k:'nr',l:'📌 Note rouge (à vérifier, à ne pas oublier) — s’affiche en rouge sous le nom',v:o.nr||'',ph:'Ex. : vérifier qui a payé'});
  /* 2.82.286 : les cadeaux de l’amicaliste directement dans sa fiche (à donner / remis), et on en ajoute un d’un choix */
  if(m&&a.kB){amCdOf(m.id).sort((p,q)=>String(q.d||'').localeCompare(String(p.d||''))).forEach(c=>F.push({k:'cdx_'+c.id,l:'🎁 '+c.tx+(c.d?' · '+amFr(c.d):''),t:'seg',o:[['0','⏳ À donner'],['1','✅ Remis'+(c.x&&c.pl?' ('+String(c.pl).split(/\s+/).pop()+')':'')]],v:c.x?'1':'0'}));
   F.push({k:'cdn',l:'➕ Ajouter un cadeau',t:'select',v:'',o:[['','—']].concat(amCdTypes().map(t=>[t,t]))},{k:'cdnx',l:'Ce nouveau cadeau est…',t:'seg',o:[['0','⏳ À donner'],['1','✅ Déjà remis']],v:'0'})}
  F.push({k:'bd',l:'Notes',t:'area',v:m?m.bd:''});
- if(m)F.push({k:'act',l:'Action',t:'select',v:'',o:[['','Garder dans la liste'],['lnk','📲 Lui envoyer un lien (inscription à un événement, menu, adhésion)'],['cd','🎁 Cadeaux (naissance, mariage, départ, décès…)'+(amCdOf(m.id).length?' · '+amCdOf(m.id).length:'')],['bul','📝 Bulletin d’adhésion : faire signer']].concat(amSg()[m.id]?[['pdf','📄 Rouvrir le bulletin signé']]:[],[['del','🗑 Retirer de la liste']])});else F.push({k:'bul',l:'Bulletin d’adhésion',t:'select',v:'0',o:[['0','Plus tard'],['1','📝 Faire signer maintenant']]});
+ if(m)F.push({k:'act',l:'Action',t:'select',v:'',o:[['','Garder dans la liste'],['lnk','📲 Lui envoyer un lien (inscription à un événement, menu, adhésion)'],['cd','🎁 Cadeaux (naissance, mariage, départ, décès…)'+(amCdOf(m.id).length?' · '+amCdOf(m.id).length:'')],].concat(appOk||arch||(o.bp==='1'&&amBsSa(o)===sac)?[]:[['bul','📝 Bulletin d’adhésion : faire signer']],amSg()[m.id]?[['pdf','📄 Rouvrir le bulletin signé']]:[],[['del','🗑 Retirer de la liste']])});else F.push({k:'bul',l:'Bulletin d’adhésion',t:'select',v:'0',o:[['0','Plus tard'],['1','📝 Faire signer maintenant']]});
  /* 2.82.226 : fiche rangée en rubriques, choix en pastilles (mêmes champs) */
  {const ORD=[['👤 Identité',['tx','st','gr','ct','d','nr']],['💶 Cotisation',['cf','pa','pm','pd','pb','pc']],['📞 Contact',['tl','ml']],['🪪 Badge et repas',['bg','rg','sv']],['🎁 Cadeaux',['k8'].concat(F.filter(f=>/^cdx_/.test(f.k)).map(f=>f.k),['cdn','cdnx'])],['📱 Suivi',['wa','au','bp','bul']],['📝 Notes',['bd']],['⚡ Et ensuite ?',['act']]],SEG=['st','ct','cf','pm','pc','k8','au','wa','bp','bul','act'],M={};F.forEach(f=>{M[f.k]=f});const G=[];
   ORD.forEach(([t,ks])=>{const L=ks.filter(k=>M[k]);if(!L.length)return;G.push({k:'_s'+G.length,t:'sec',l:t});L.forEach(k=>{const f=M[k];if(SEG.includes(k)&&f.t==='select'&&(f.o||[]).length<=9)f.t='seg';G.push(f);delete M[k]})});
@@ -19198,6 +19205,7 @@ async function amAmEdit(id){
  let jm=0;if(m&&v.bp!=='1'&&!(v.bp==='0'&&o.bp==='1')){const DF={ct:'actif',cf:'0',pc:'0'},cor=(x,skip)=>JSON.stringify([x.tx,x.d||'',x.bd||'',Object.keys(x.o||{}).filter(k=>!skip.includes(k)).map(k=>[k,String(x.o[k]==null?'':x.o[k])]).filter(e=>e[1]!==''&&e[1]!==DF[e[0]]).sort()]),S0=['jm','cb','pxk','sc'],S1=S0.concat(['wa']);
   if(cor(m,S1)===cor(n,S1)){if(cor(m,S0)===cor(n,S0)){if(v.bul==='1'||v.act==='bul')setTimeout(()=>amBsOpen(m.id),150);if(v.act==='lnk')setTimeout(()=>amSendLink([m.id]),150);return}jm=1}}
  if(jm)n._jm=1;
+ if(v.bax==='0')Object.assign(n.o,{ba:'',bs:'',bsa:'',bad:'',bab:''});else if(v.bax==='2')Object.assign(n.o,{bab:(a.me&&a.me.n)||'',bad:o.bad||today()});delete n.o.bax;
  if(v.bp==='1')Object.assign(n.o,{bp:'1',bs:(o.bp==='1'&&amBsSa(o)===sac&&o.bs)||today(),bsa:sac,ba:''});else if(v.bp==='0'&&o.bp==='1')Object.assign(n.o,{bp:'',bs:'',bsa:''});
  amItemSave(n);
  if(v.bul==='1'||v.act==='bul')setTimeout(()=>amBsOpen(n.id),150);
