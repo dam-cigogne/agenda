@@ -3310,7 +3310,7 @@ const K={data:P+'data',set:P+'settings',meta:P+'meta',fired:P+'fired',ms:P+'ms'}
 const BACKUP_FILE=AMI?'amicale-sauvegarde.json':'agenda-sauvegarde.json';
 const ICS_FILE='agenda.ics';
 const CHANGELOG=[
-{v:'2.82.312',d:'09/12/2026',items:['📄 <b>Bulletin d’adhésion vierge à imprimer</b> : ton modèle de la saison, sans nom ni date, à remplir au stylo. Bouton « 📄 Bulletin vierge » dans « Adhésion par QR code » et dans la tuile « Bulletin à signer ».']},
+{v:'2.82.312',d:'09/12/2026',items:['📄 <b>Bulletin d’adhésion vierge à imprimer</b> : ton modèle de la saison, sans nom ni date, à remplir au stylo. Bouton « 📄 Bulletin vierge » dans « Adhésion par QR code » et dans la tuile « Bulletin à signer ». À imprimer tout de suite ou à envoyer par mail.']},
 {v:'2.82.311',d:'09/12/2026',items:['🛠 <b>Bulletins archivés</b> : une personne dont le bulletin signé a été archivé (ZIP) puis retiré de l’appli compte de nouveau comme « signé ». Elle ne revient plus dans « à faire signer » ni dans la tuile « Bulletin à signer ».']},
 {v:'2.82.310',d:'09/12/2026',items:['💾 <b>Bulletins : « Tout enregistrer sur le téléphone »</b>. Un seul ZIP complet (sans découpage) à ranger dans Fichiers, sur l’iPhone ou iCloud Drive, en plus des parties pour le mail.','🔧 Les boutons du bas d’une fenêtre ne sont plus bloqués par un message « en cours… » resté affiché.','📤 <b>Exporter une liste : choisis le contenu</b>. Complet, « Liste de noms seulement » (grade, nom, prénom ; en PDF sur 3 ou 4 colonnes avec une case à cocher et un numéro) ou « Choisir les colonnes » (choix retenu). Papier A4 ou A3 pour le PDF.']},
 {v:'2.82.309',d:'09/12/2026',items:['📧 <b>Bulletins par mail : tu choisis la taille maximum de ta messagerie</b> (3 Mo messagerie pro, 5, 10 ou 25 Mo). Le ZIP et le PDF sont coupés en parties assez petites pour passer. Le choix est retenu.','🪶 PDF des bulletins encore plus légers.']},
@@ -16353,8 +16353,8 @@ function amBsBlankHtml(){const a=amc();if(!a)return null;const sa=amSaCur(),b=am
   '<p>Cotisation : ……………… € — réglée par'+bx+'carte'+bx+'espèces'+bx+'chèque'+bx+'virement</p>'+amRgpdHtml(b)+'<p style="margin-top:22px">Fait le ………………………</p><p style="margin:0">Signature :</p><div style="height:100px;width:300px;border:1px dashed #aaa;border-radius:6px"></div>';
  return amDocFrame(b.ti,'',body)}
 async function amBsBlank(){const h=amBsBlankHtml();if(!h)return;
- const pr=ask({title:'📄 Bulletin d’adhésion vierge',html:'<p class="mut" style="margin:.1rem 0 .5rem;font-size:.85rem">Saison '+esc(amSaCur())+', à remplir au stylo. Imprime-le autant de fois que tu veux.</p>'+amBsPaper(h),btns:[{label:'🖨 Imprimer',value:'print',cls:'pri'},{label:'Fermer',value:null}]});
- amBsFit();const r=await pr;if(r==='print')amPdf(h,'Bulletin adhesion vierge '+amSaCur()+'.pdf')}
+ const pr=ask({title:'📄 Bulletin d’adhésion vierge',html:'<p class="mut" style="margin:.1rem 0 .5rem;font-size:.85rem">Saison '+esc(amSaCur())+', à remplir au stylo. Imprime-le autant de fois que tu veux.</p>'+amBsPaper(h),btns:[{label:'🖨 Imprimer',value:'print',cls:'pri'},{label:'✉️ Envoyer par mail (pour l’imprimer ailleurs)',value:'mail'},{label:'Fermer',value:null}]});
+ amBsFit();const r=await pr,nf='Bulletin adhesion vierge '+amSaCur()+'.pdf';if(r==='print')amPdf(h,nf);else if(r==='mail')amPdfMail(h,nf)}
 async function amAqPaper(id){const a=amc(),m=a&&a.it&&a.it[id],h=amAqPaperHtml(id);if(!m||!h)return;
  const pr=ask({title:'🖨 Bulletin papier de '+m.tx,html:'<p class="mut" style="margin:.1rem 0 .5rem;font-size:.85rem">Déjà rempli avec ses infos. Imprime-le, elle signe au stylo. Ensuite touche « ✓ Signé sur papier » pour le noter dans sa fiche.</p>'+amBsPaper(h),btns:[{label:'🖨 Imprimer',value:'print',cls:'pri'},{label:'✓ Signé sur papier',value:'done'},{label:'Fermer',value:null}]});
  amBsFit();const r=await pr;if(r==='print')amPdf(h,'bulletin-'+amSlug(m.tx)+'.pdf');else if(r==='done')amAqPaperDone(id)}
