@@ -3302,7 +3302,7 @@ var Q=M["index"];window.QRCodeLib=Q;window.qrMatrix=function(txt,ec){var q=new Q
 (function(){
 'use strict';
 /* ========= Agenda · données, dates, récurrences, .ics, sauvegarde ========= */
-const APP_VERSION='2.82.310';
+const APP_VERSION='2.82.311';
 /* Appli « Amicale » : même code, publiée aussi sur dam-cigogne.github.io/amicale/ (seul l'onglet du groupe). Mémoire séparée : préfixe agd-am- */
 const AMI=/\/amicale(\/|$)/.test(location.pathname)||/[?&]amicale=1/.test(location.search);
 const P=AMI?'agd-am-':'agd-';
@@ -3310,6 +3310,7 @@ const K={data:P+'data',set:P+'settings',meta:P+'meta',fired:P+'fired',ms:P+'ms'}
 const BACKUP_FILE=AMI?'amicale-sauvegarde.json':'agenda-sauvegarde.json';
 const ICS_FILE='agenda.ics';
 const CHANGELOG=[
+{v:'2.82.311',d:'09/12/2026',items:['🛠 <b>Bulletins archivés</b> : une personne dont le bulletin signé a été archivé (ZIP) puis retiré de l’appli compte de nouveau comme « signé ». Elle ne revient plus dans « à faire signer » ni dans la tuile « Bulletin à signer ».']},
 {v:'2.82.310',d:'09/12/2026',items:['💾 <b>Bulletins : « Tout enregistrer sur le téléphone »</b>. Un seul ZIP complet (sans découpage) à ranger dans Fichiers, sur l’iPhone ou iCloud Drive, en plus des parties pour le mail.','🔧 Les boutons du bas d’une fenêtre ne sont plus bloqués par un message « en cours… » resté affiché.','📤 <b>Exporter une liste : choisis le contenu</b>. Complet, « Liste de noms seulement » (grade, nom, prénom ; en PDF sur 3 ou 4 colonnes avec une case à cocher et un numéro) ou « Choisir les colonnes » (choix retenu). Papier A4 ou A3 pour le PDF.']},
 {v:'2.82.309',d:'09/12/2026',items:['📧 <b>Bulletins par mail : tu choisis la taille maximum de ta messagerie</b> (3 Mo messagerie pro, 5, 10 ou 25 Mo). Le ZIP et le PDF sont coupés en parties assez petites pour passer. Le choix est retenu.','🪶 PDF des bulletins encore plus légers.']},
 {v:'2.82.308',d:'09/12/2026',items:['📧 <b>Bulletins plus légers pour le mail</b> : chaque PDF pèse environ 20 % de moins, toujours net à l’impression.','🗄 Le ZIP et le PDF unique sont coupés en <b>parties de 8 Mo maximum</b> (« partie 1 », « partie 2 »…), chacune envoyable seule par mail.']},
@@ -15964,7 +15965,7 @@ async function amQr3DDlg(key){const SRC=amQ3Src();if(!SRC.length){toast('Pas enc
   if(navigator.canShare&&navigator.canShare({files:F})){try{await navigator.share({files:F,title:f.name});return}catch(e){if(e&&e.name==='AbortError')return}}
   F.forEach((ff,i)=>setTimeout(()=>{const u=URL.createObjectURL(ff),l=document.createElement('a');l.href=u;l.download=ff.name;document.body.appendChild(l);l.click();setTimeout(()=>{l.remove();URL.revokeObjectURL(u)},4000)},i*700));toast('🧊 Fichier 3D prêt : '+R.W+' × '+R.H+' mm'+(c.ft?' + le pied':''),4000)}catch(e){toast('Fichier 3D impossible : '+(e&&e.message||'erreur'),5000)}}
 const amAqPend=()=>{const A=amAq();if(!A)return [];const c=AMQR.__aq;return ((c&&c.id===A.qr.id&&c.L)||[]).filter(x=>!A.qd.includes(x.n)||(+((A.o.re||{})[x.n])||0)>(+((A.o.td||{})[x.n])||0))};
-const amAqSigned=m=>{const o=(m&&m.o)||{},sac=amSaCur(),sg=amSg()[m.id];return !!(sg&&((sg.f&&sg.f.sa)||amSaOf(sg.at))===sac)||(o.bp==='1'&&amBsSa(o)===sac)};
+const amAqSigned=m=>{const o=(m&&m.o)||{},sac=amSaCur(),sg=amSg()[m.id];return !!(sg&&((sg.f&&sg.f.sa)||amSaOf(sg.at))===sac)||(o.bp==='1'&&amBsSa(o)===sac)||(o.ba==='1'&&(!o.bs||amBsSa(o)===sac))};
 const amAqToPay=()=>{const A=amAq(),a=amc();if(!A)return [];return A.w.map(id=>a.it[id]).filter(m=>m&&!m.del&&m.kind==='am'&&amIsAm(m)&&(m.o||{}).cf!=='1')};
 const amTelHref=t=>{const d=String(t||'').replace(/[^0-9+]/g,'');return d.length>=6?d:''};
 /* 2.82.229 : SMS de rappel de cotisation tout prêt (prénom, saison, montant, signé de mon prénom) */
@@ -17966,7 +17967,7 @@ function amBmFor(sa){
 }
 const amBsSa=o=>o&&o.bs?(o.bsa||(/^\d{4}-\d\d/.test(o.bs)?amSaOf(o.bs):amSaCur())):'';
 /* 2.82.292 : bulletin de la saison signé ? (dans l’appli, ou noté « signé sur papier ») */
-const amBsOk=m=>{try{const o=(m&&m.o)||{},sac=amSaCur(),sg=amSg()[m.id];return !!(sg&&((sg.f&&sg.f.sa)||amSaOf(sg.at))===sac)||(o.bp==='1'&&amBsSa(o)===sac)}catch(e){return false}};
+const amBsOk=m=>{try{const o=(m&&m.o)||{},sac=amSaCur(),sg=amSg()[m.id];return !!(sg&&((sg.f&&sg.f.sa)||amSaOf(sg.at))===sac)||(o.bp==='1'&&amBsSa(o)===sac)||(o.ba==='1'&&(!o.bs||amBsSa(o)===sac))}catch(e){return false}};
 const amNoSg=m=>(m.o||{}).cf==='1'&&!amBsOk(m);
 function amBsLbl(o){if(!o||!o.bs)return '';const sa=amBsSa(o),cur=amSaCur();if(sa!==cur)return '📝 bulletin '+esc(sa)+' · à refaire pour '+esc(cur);return o.ba?'📝 bulletin archivé':o.bp==='1'?'📝 bulletin papier ✓':'📝 bulletin ✓'}
 /* « DUPONT Jean » → ['Jean','DUPONT'] */
@@ -18342,7 +18343,7 @@ async function amBsArchive(){
   if(demo){delete (window.__bsd||{})[bi.w];continue}
   if(S.amSg&&S.amSg[bi.w])delete S.amSg[bi.w];
   amItemSave(Object.assign({},bi,{del:1,sg:'',bd:''}));
-  if(m)amItemSave(Object.assign({},m,{o:Object.assign({},m.o||{},{ba:'1'})}))}
+  if(m){const o=m.o||{},dd=String(o.bs||bi.d||today()).slice(0,10);amItemSave(Object.assign({},m,{o:Object.assign({},o,{ba:'1',bs:dd,bsa:o.bsa||amSaOf(dd)})}))}}
  amSave();render();toast(files.length+' bulletins supprimés de l’appli',4000);
 }
 const AM_KL={pv:'prestataire',cd:'cadeau',ag:'compte rendu d’AG',tk:'tâche',co:'article',ev:'agenda',ee:'événement',nt:'note',am:'amicaliste',bs:'bulletin',bm:'modèle de bulletin',po:'affiche',ad:'document',tp:'modèle d’événement',sk:'article de stock'};
