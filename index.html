@@ -3302,7 +3302,7 @@ var Q=M["index"];window.QRCodeLib=Q;window.qrMatrix=function(txt,ec){var q=new Q
 (function(){
 'use strict';
 /* ========= Agenda · données, dates, récurrences, .ics, sauvegarde ========= */
-const APP_VERSION='2.82.309';
+const APP_VERSION='2.82.310';
 /* Appli « Amicale » : même code, publiée aussi sur dam-cigogne.github.io/amicale/ (seul l'onglet du groupe). Mémoire séparée : préfixe agd-am- */
 const AMI=/\/amicale(\/|$)/.test(location.pathname)||/[?&]amicale=1/.test(location.search);
 const P=AMI?'agd-am-':'agd-';
@@ -3310,6 +3310,7 @@ const K={data:P+'data',set:P+'settings',meta:P+'meta',fired:P+'fired',ms:P+'ms'}
 const BACKUP_FILE=AMI?'amicale-sauvegarde.json':'agenda-sauvegarde.json';
 const ICS_FILE='agenda.ics';
 const CHANGELOG=[
+{v:'2.82.310',d:'09/12/2026',items:['💾 <b>Bulletins : « Tout enregistrer sur le téléphone »</b>. Un seul ZIP complet (sans découpage) à ranger dans Fichiers, sur l’iPhone ou iCloud Drive, en plus des parties pour le mail.','🔧 Les boutons du bas d’une fenêtre ne sont plus bloqués par un message « en cours… » resté affiché.']},
 {v:'2.82.309',d:'09/12/2026',items:['📧 <b>Bulletins par mail : tu choisis la taille maximum de ta messagerie</b> (3 Mo messagerie pro, 5, 10 ou 25 Mo). Le ZIP et le PDF sont coupés en parties assez petites pour passer. Le choix est retenu.','🪶 PDF des bulletins encore plus légers.']},
 {v:'2.82.308',d:'09/12/2026',items:['📧 <b>Bulletins plus légers pour le mail</b> : chaque PDF pèse environ 20 % de moins, toujours net à l’impression.','🗄 Le ZIP et le PDF unique sont coupés en <b>parties de 8 Mo maximum</b> (« partie 1 », « partie 2 »…), chacune envoyable seule par mail.']},
 {v:'2.82.307',d:'09/12/2026',items:['🖨 <b>Bulletins en PDF : moins de feuilles</b>. Les blancs des pages sont retirés et ce qui tient sur une même feuille y est regroupé (ex. la fin du règlement et le cadre des signatures sur une seule page). Moins de papier, fichier plus léger.','🗄 <b>ZIP : un PDF par personne</b>, nommé « NOM Prénom », rangés par ordre alphabétique.','👤 <b>Imprimer une ou plusieurs personnes</b> : liste alphabétique avec recherche, coche et le PDF porte le nom de la personne.']},
@@ -8575,6 +8576,8 @@ function toast(msg,ms,action){
 function ask(o){
  return new Promise(res=>{
   const root=$('#dlg');
+  /* 2.82.310 : un message « en cours… » resté affiché ne doit pas cacher ni bloquer les boutons de la fenêtre */
+  try{[...($('#toast')||{children:[]}).children].forEach(x=>{if(!x.querySelector('button'))x.remove()})}catch(e){}
   const btns=o.btns||[];
   root.innerHTML='<div class="ov dlgov"><div class="sh dlgbox" role="dialog" aria-modal="true"><button type="button" class="dlg-x" data-close="1" aria-label="Fermer">✕</button><h2 style="font-size:1.25rem">'+esc(o.title||'')+'</h2>'+(o.html?o.html:'<p style="margin:.3rem 0 .6rem">'+esc(o.text||'')+'</p>')+
    btns.map((b,i)=>'<button class="btn blk '+(b.cls||'')+'" data-v="'+i+'">'+esc(b.label)+'</button>').join('')+'</div></div>';
@@ -18280,9 +18283,12 @@ async function amBsOnePdf(L,fname){const a=amc();if(!a)return;const LIM=await am
  catch(e){toast('Création impossible : '+(e&&e.message||'erreur'),6000);return}
  if(!nb){toast('Aucun bulletin à mettre dans le PDF',3000);return}
  const F=parts.filter(x=>x.length).map((pg,i,A)=>new File([pdfFromJpegs(pg)],(fname?amBsFn(fname):'bulletins-'+today())+(A.length>1?'-partie'+(i+1):'')+'.pdf',{type:'application/pdf'}));toast('✅ PDF prêt',2000);
- for(;;){const r=await ask({title:'🖨 Bulletins signés : PDF prêt',html:'<p style="margin:.2rem 0 .5rem">'+nb+' bulletin'+(nb>1?'s':'')+' ('+parts.reduce((x,y)=>x+y.length,0)+' pages, blancs retirés), triés par nom'+(F.length>1?', en '+F.length+' parties pour passer par mail ('+Math.round(LIM/0.7e6)+' Mo maximum par mail)':'')+'. Touche un fichier : choisis <b>Mail</b> pour te l’envoyer, ou <b>Imprimer</b> / <b>Enregistrer dans Fichiers</b>.</p>',btns:F.map((f,i)=>({label:'📤 '+(F.length>1?'Partie '+(i+1)+' · ':'')+(f.size/1048576).toFixed(1).replace('.',',')+' Mo',value:'f'+i,cls:i?'':'pri'})).concat([{label:'Fermer',value:null}])});
-  if(!r)return;const f=F[+r.slice(1)];if(!f)return;
+ for(;;){const r=await ask({title:'🖨 Bulletins signés : PDF prêt',html:'<p style="margin:.2rem 0 .5rem">'+nb+' bulletin'+(nb>1?'s':'')+' ('+parts.reduce((x,y)=>x+y.length,0)+' pages, blancs retirés), triés par nom'+(F.length>1?', en '+F.length+' parties pour passer par mail ('+Math.round(LIM/0.7e6)+' Mo maximum par mail)':'')+'. Touche un fichier : choisis <b>Mail</b> pour te l’envoyer, ou <b>Imprimer</b> / <b>Enregistrer dans Fichiers</b>.</p>',btns:F.map((f,i)=>({label:'📤 '+(F.length>1?'Partie '+(i+1)+' · ':'')+(f.size/1048576).toFixed(1).replace('.',',')+' Mo',value:'f'+i,cls:i?'':'pri'})).concat(F.length>1?[{label:'💾 Tout enregistrer sur le téléphone',value:'all'}]:[]).concat([{label:'Fermer',value:null}])});
+  if(!r)return;if(r==='all'){await amBsSaveAll(F,'Bulletins signés','application/pdf');continue}const f=F[+r.slice(1)];if(!f)return;
   try{if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],title:f.name});else await amSaveBlob(f,f.name,'application/pdf')}catch(e){if(!(e&&e.name==='AbortError'))await amSaveBlob(f,f.name,'application/pdf')}}}
+async function amBsSaveAll(F,nm,mime){toast('💾 Choisis « Enregistrer dans Fichiers » puis un dossier (Sur mon iPhone ou iCloud Drive)',5000);
+ try{if(navigator.canShare&&navigator.canShare({files:F}))return await navigator.share({files:F,title:nm})}catch(e){if(e&&e.name==='AbortError')return}
+ for(const f of F)await amSaveBlob(f,f.name,mime)}
 async function amBsLim(){let v='';try{v=localStorage.getItem('amBsLim')||''}catch(e){}
  const O=[['3','📧 Messagerie pro / travail : 3 Mo'],['5','📧 5 Mo'],['10','📧 10 Mo (Orange, SFR, Free…)'],['25','📧 25 Mo (Gmail, iCloud, Outlook)']];
  const r=await ask({title:'📧 Taille maximum de ta messagerie ?',html:'<p style="margin:.2rem 0 .5rem">Les fichiers seront coupés en parties assez petites pour passer. Si un mail revient « trop volumineux », choisis plus petit.</p>',btns:O.sort((a,b)=>(b[0]===v)-(a[0]===v)).map(o=>({label:o[1]+(o[0]===v?' ✓':''),value:o[0],cls:o[0]===v?'pri':''})).concat([{label:'Annuler',value:null}])});
@@ -18314,8 +18320,8 @@ async function amBsArchive(){
  const ZP=[[]];let zs=0;files.forEach(f=>{if(zs+f.d.length>ZL&&ZP[ZP.length-1].length){ZP.push([]);zs=0}ZP[ZP.length-1].push(f);zs+=f.d.length});
  const ZF=ZP.map((g,i)=>new File([amZip(g.map(f=>({n:f.n,d:f.d})))],'Bulletins signés '+today()+(ZP.length>1?' - partie '+(i+1):'')+'.zip',{type:'application/zip'}));
  const ZT=g=>{const a1=amBsFn(amBsNm(g[0].bi)),a2=amBsFn(amBsNm(g[g.length-1].bi));return (a1.split(' ')[0]||'').slice(0,12)+(g.length>1?' → '+(a2.split(' ')[0]||'').slice(0,12):'')};
- for(;;){const rz=await ask({title:'🗄 ZIP prêt',html:'<p style="margin:.2rem 0 .5rem">'+files.length+' PDF (un par personne, « NOM Prénom », ordre alphabétique)'+(ZF.length>1?', en <b>'+ZF.length+' parties</b> ('+Math.round(ZL/0.7e6)+' Mo maximum par mail). Envoie-les une par une':'')+'. Touche un fichier : <b>Mail</b>, <b>Enregistrer dans Fichiers</b>…</p>',btns:ZF.map((f,i)=>({label:'📤 '+(ZF.length>1?'Partie '+(i+1)+' ('+ZT(ZP[i])+') · ':'')+(f.size/1048576).toFixed(1).replace('.',',')+' Mo',value:'z'+i,cls:i?'':'pri'})).concat([{label:'Terminé',value:null}])});
-  if(!rz)break;const f=ZF[+rz.slice(1)];if(!f)break;
+ for(;;){const rz=await ask({title:'🗄 ZIP prêt',html:'<p style="margin:.2rem 0 .5rem">'+files.length+' PDF (un par personne, « NOM Prénom », ordre alphabétique)'+(ZF.length>1?', en <b>'+ZF.length+' parties</b> ('+Math.round(ZL/0.7e6)+' Mo maximum par mail). Envoie-les une par une':'')+'. Touche un fichier : <b>Mail</b>, <b>Enregistrer dans Fichiers</b>…</p>',btns:ZF.map((f,i)=>({label:'📤 '+(ZF.length>1?'Partie '+(i+1)+' ('+ZT(ZP[i])+') · ':'')+(f.size/1048576).toFixed(1).replace('.',',')+' Mo',value:'z'+i,cls:i?'':'pri'})).concat([{label:'💾 Tout enregistrer sur le téléphone (1 seul ZIP)',value:'all'},{label:'Terminé',value:null}])});
+  if(!rz)break;if(rz==='all'){await amBsSaveAll([new File([amZip(files.map(f=>({n:f.n,d:f.d})))],'Bulletins signés '+today()+'.zip',{type:'application/zip'})],'Bulletins signés','application/zip');continue}const f=ZF[+rz.slice(1)];if(!f)break;
   try{if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],title:f.name});else await amSaveBlob(f,f.name,'application/zip')}catch(e){if(!(e&&e.name==='AbortError'))await amSaveBlob(f,f.name,'application/zip')}}
  const r2=await ask({title:'Supprimer ces '+files.length+' bulletins de l’appli ?',text:'Seulement si le ZIP est bien enregistré chez toi. Les signatures sont effacées sur tous les appareils du bureau ; les fiches des amicalistes gardent la mention « bulletin archivé ».',btns:[{label:'Oui, libérer la place',value:'y',cls:'dng'},{label:'Non, garder',value:null}]});
  if(r2!=='y')return;
