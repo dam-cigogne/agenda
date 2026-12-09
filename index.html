@@ -3302,7 +3302,7 @@ var Q=M["index"];window.QRCodeLib=Q;window.qrMatrix=function(txt,ec){var q=new Q
 (function(){
 'use strict';
 /* ========= Agenda · données, dates, récurrences, .ics, sauvegarde ========= */
-const APP_VERSION='2.82.313';
+const APP_VERSION='2.82.314';
 /* Appli « Amicale » : même code, publiée aussi sur dam-cigogne.github.io/amicale/ (seul l'onglet du groupe). Mémoire séparée : préfixe agd-am- */
 const AMI=/\/amicale(\/|$)/.test(location.pathname)||/[?&]amicale=1/.test(location.search);
 const P=AMI?'agd-am-':'agd-';
@@ -3310,6 +3310,7 @@ const K={data:P+'data',set:P+'settings',meta:P+'meta',fired:P+'fired',ms:P+'ms'}
 const BACKUP_FILE=AMI?'amicale-sauvegarde.json':'agenda-sauvegarde.json';
 const ICS_FILE='agenda.ics';
 const CHANGELOG=[
+{v:'2.82.314',d:'09/12/2026',items:['📄 <b>Bulletin vierge en 2 pages</b> : les sauts de page forcés du modèle sont ignorés sur la version vierge. Le texte s’enchaîne et le cadre à remplir suit la fin du règlement (aperçu et PDF).']},
 {v:'2.82.313',d:'09/12/2026',items:['📄 <b>Bulletin vierge sur moins de pages</b> : les blancs sont retirés et la fin du règlement partage la feuille avec le cadre à remplir (ex. 2 pages au lieu de 3). Meilleure qualité d’impression.']},
 {v:'2.82.312',d:'09/12/2026',items:['📄 <b>Bulletin d’adhésion vierge à imprimer</b> : ton modèle de la saison, sans nom ni date, à remplir au stylo. Bouton « 📄 Bulletin vierge » dans « Adhésion par QR code » et dans la tuile « Bulletin à signer ». À imprimer tout de suite ou à envoyer par mail.']},
 {v:'2.82.311',d:'09/12/2026',items:['🛠 <b>Bulletins archivés</b> : une personne dont le bulletin signé a été archivé (ZIP) puis retiré de l’appli compte de nouveau comme « signé ». Elle ne revient plus dans « à faire signer » ni dans la tuile « Bulletin à signer ».']},
@@ -16346,7 +16347,7 @@ function amAqPaperHtml(id){
  return amBsHtml(id,{at:today(),sig:'',f,by:''},m.tx);
 }
 /* 2.82.312 : bulletin d’adhésion vierge à imprimer (à remplir au stylo) */
-function amBsBlankHtml(){const a=amc();if(!a)return null;const sa=amSaCur(),b=amBmFor(sa);
+function amBsBlankHtml(){const a=amc();if(!a)return null;const sa=amSaCur(),b0=amBmFor(sa),b=Object.assign({},b0,{tx:String(b0.tx||'').replace(/^[ \t]*\[page\][ \t]*$/gim,'')});/* 2.82.314 : sauts de page « [page] » ignorés sur le bulletin vierge, pour tenir sur moins de feuilles */
  if(String(b.tx||'').trim())return amRegHtml(b,{blank:1,sa,pn:'',nm:'',gr:'',sv:'',pa:'',pmx:''},{at:'',sig:''},'');
  const L='<span style="display:inline-block;min-width:260px;border-bottom:1px dotted #777">&nbsp;</span>',cl=String(b.cl||'').split(/\r?\n/).filter(Boolean),bx='<span style="display:inline-block;width:11px;height:11px;border:1px solid #444;vertical-align:-1px;margin:0 4px 0 12px"></span>';
  const rows=['Nom','Prénom',amGW(),'Service','Catégorie','Adresse','Téléphone','Mail','Régime particulier'];
