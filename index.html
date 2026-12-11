@@ -3302,7 +3302,7 @@ var Q=M["index"];window.QRCodeLib=Q;window.qrMatrix=function(txt,ec){var q=new Q
 (function(){
 'use strict';
 /* ========= Agenda · données, dates, récurrences, .ics, sauvegarde ========= */
-const APP_VERSION='2.82.316';
+const APP_VERSION='2.82.317';
 /* Appli « Amicale » : même code, publiée aussi sur dam-cigogne.github.io/amicale/ (seul l'onglet du groupe). Mémoire séparée : préfixe agd-am- */
 const AMI=/\/amicale(\/|$)/.test(location.pathname)||/[?&]amicale=1/.test(location.search);
 const P=AMI?'agd-am-':'agd-';
@@ -3310,6 +3310,7 @@ const K={data:P+'data',set:P+'settings',meta:P+'meta',fired:P+'fired',ms:P+'ms'}
 const BACKUP_FILE=AMI?'amicale-sauvegarde.json':'agenda-sauvegarde.json';
 const ICS_FILE='agenda.ics';
 const CHANGELOG=[
+{v:'2.82.317',d:'11/12/2026',items:['🗳 <b>Réunions : plus besoin de revalider après le sondage</b>. Quand le bureau retient une date, ceux qui avaient voté « dispo » pour ce créneau sont comptés présents d’office (🗳 à côté du nom). Seuls les autres reçoivent la demande de confirmation et la relance. Chacun peut toujours passer « Absent ».']},
 {v:'2.82.316',d:'10/12/2026',items:['🧹 Fiche amicaliste : l’action « 🎁 Cadeaux » faisait doublon avec la partie 🎁 Cadeaux de la fiche. Elle est retirée.','📦 L’état du bulletin archivé est rangé dans « 📱 Suivi », et le nom de qui l’a archivé est partagé avec tout le bureau.']},
 {v:'2.82.315',d:'09/12/2026',items:['📦 <b>Bulletin archivé bien visible</b> : dans la fiche, « ✅ Signé le … · archivé le … par (ton nom) ». Dans les listes : « 📦 bulletin signé et archivé par … ». « Faire signer » n’est plus proposé. Choix « ↩︎ Pas archivé » pour revenir en arrière.']},
 {v:'2.82.314',d:'09/12/2026',items:['📄 <b>Bulletin vierge en 2 pages</b> : les sauts de page forcés du modèle sont ignorés sur la version vierge. Le texte s’enchaîne et le cadre à remplir suit la fin du règlement (aperçu et PDF).']},
@@ -17722,7 +17723,7 @@ function odjAddH(pos){const o=odjGet();if(!o)return;odjEdit(null,'h',pos)}
 const odjCrId=()=>ODJ.ty==='rn'?'nrn'+String(ODJ.id).replace(/[^0-9]/g,'').slice(0,8):'nrp'+String(ODJ.id).replace(/[^a-z0-9]/gi,'').slice(0,13);
 function odjCrText(o){const a=amc()||{},I=odjInfo(o),G=odjGroups(o.pts),L=['# Compte rendu — '+I.nm];
  if(I.dt)L.push('📅 '+I.dt);if(I.pl)L.push('📍 '+I.pl);
- try{if(o.st==='f'){const R=amAckAll(ODJ.ty,ODJ.id),sg=amAckSig(o),P=amList(),nm=id=>{const p=P.find(x=>x.id===id);return p?p.n:''},st=id=>{const r=R[amAckKey(ODJ.ty,id)];return r&&r.ak===sg?r.pr:''};
+ try{if(o.st==='f'){const R=amAckAll(ODJ.ty,ODJ.id),sg=amAckSig(o),P=amList(),nm=id=>{const p=P.find(x=>x.id===id);return p?p.n:''},st=id=>{const s2=amAckSt(o,R[amAckKey(ODJ.ty,id)],sg);return s2==='v'?'o':s2};
   const ok=(o.iv||[]).filter(id=>st(id)==='o').map(nm).filter(Boolean),no=(o.iv||[]).filter(id=>st(id)==='n').map(nm).filter(Boolean);
   if(ok.length)L.push('👥 Présents (confirmés dans l’appli) : '+ok.join(', '));if(no.length)L.push('🙅 Excusés : '+no.join(', '))}}catch(e){}
  G.forEach((g,k)=>{L.push('');L.push('## '+(k+1)+'. '+(g.h?g.h.t:'Points à aborder'));
@@ -20290,11 +20291,13 @@ function amNotifHome(){try{if(demo||pushIsOn()||amIsSec())return ''}catch(e){ret
    voit une carte en haut de l’accueil « ✅ Bien reçu, je serai là / 🙅 Je ne pourrai pas » jusqu’à ce qu’il réponde,
    même sans notification. Le bureau voit qui a confirmé et peut relancer ceux qui n’ont rien vu. */
 function amAckSig(o){const f=o&&(o.ds||[]).find(x=>x.i===o.fd);return f?[f.d,f.tm||'',o.pl||''].join('|'):''}
-function amAckAll(k,key){const a=amc(),R={};Object.values((a&&a.it)||{}).forEach(i=>{if(!i||i.del||i.kind!==(k==='rn'?'rv':'rx'))return;const o=amIdP(i);if((k==='rn'?o.m:o.k)!==key||!o.ak)return;R[String(i.id).slice(k==='rn'?6:10)]={ak:o.ak,pr:o.pr||''}});return R}
+function amAckAll(k,key){const a=amc(),R={};Object.values((a&&a.it)||{}).forEach(i=>{if(!i||i.del||i.kind!==(k==='rn'?'rv':'rx'))return;const o=amIdP(i);if((k==='rn'?o.m:o.k)!==key)return;const y=Array.isArray(o.y)?o.y.map(String):[];if(!o.ak&&!y.length)return;R[String(i.id).slice(k==='rn'?6:10)]={ak:o.ak||'',pr:o.pr||'',y}});return R}
+/* 2.82.317 : celui qui a voté « dispo » pour le créneau retenu compte présent d’office ('v'), sans revalider */
+const amAckSt=(o,r,sg)=>!r?'':(r.ak&&r.ak===sg)?r.pr:(o&&o.fd&&(r.y||[]).includes(String(o.fd))?'v':'');
 const amAckKey=(k,id)=>String(id).slice(0,k==='rn'?10:6);
 function amAckGet(k,key){try{return k==='rn'?rnGet(key):rpGet(key)}catch(e){return null}}
 function amAckTodo(){const a=amc();if(!a||!a.me)return [];const me=a.me.id,t0=today(),L=[];
- const chk=(k,key,o,t)=>{if(!o||o.st!=='f'||!(o.iv||[]).includes(me))return;const f=o.ds.find(x=>x.i===o.fd);if(!f||f.d<t0)return;const sg=amAckSig(o),mine=amAckAll(k,key)[amAckKey(k,me)];if(mine&&mine.ak===sg)return;L.push({k,key,o,f,t,chg:!!mine})};
+ const chk=(k,key,o,t)=>{if(!o||o.st!=='f'||!(o.iv||[]).includes(me))return;const f=o.ds.find(x=>x.i===o.fd);if(!f||f.d<t0)return;const sg=amAckSig(o),mine=amAckAll(k,key)[amAckKey(k,me)];if(amAckSt(o,mine,sg))return;L.push({k,key,o,f,t,chg:!!(mine&&mine.ak)})};
  try{amItems('rn').forEach(i=>{const d6=String(i.id).slice(2);if(!/^\d{6}$/.test(d6))return;const m=d6.slice(0,4)+'-'+d6.slice(4);chk('rn',m,amAckGet('rn',m),'📋 Réunion mensuelle de '+chName(m))})}catch(e){}
  try{amItems('rp').forEach(i=>{const o=amAckGet('rp',i.id);chk('rp',i.id,o,'🗓 Préparation · '+(o?rpEvN(o):''))})}catch(e){}
  return L.sort((x,y)=>(x.f.d+x.f.tm).localeCompare(y.f.d+y.f.tm))}
@@ -20306,13 +20309,13 @@ function amAckSave(k,key,pr){const a=amc();if(!a||!a.me)return;const o=amAckGet(
  toast(pr==='o'?'✅ Merci, le bureau sait que tu seras là':'🙅 C’est noté, le bureau est prévenu',3500);render()}
 /* bloc dans la page de la réunion : ma réponse + (bureau) qui a confirmé */
 function amAckBlock(k,key,o,adm){const a=amc();if(!a||!o||o.st!=='f')return '';const sg=amAckSig(o),R=amAckAll(k,key),P=amList(),nm=id=>(P.find(x=>x.id===id)||{}).n||'?',me=a.me.id;
- const st=id=>{const r=R[amAckKey(k,id)];return r&&r.ak===sg?r.pr:''};const iv=(o.iv||[]);const ok=iv.filter(id=>st(id)==='o'),no=iv.filter(id=>st(id)==='n'),wait=iv.filter(id=>!st(id)&&id!==me);
+ const st0=id=>amAckSt(o,R[amAckKey(k,id)],sg),st=id=>{const x=st0(id);return x==='v'?'o':x};const iv=(o.iv||[]);const ok=iv.filter(id=>st(id)==='o'),no=iv.filter(id=>st(id)==='n'),wait=iv.filter(id=>!st(id)&&id!==me);
  let h='<div style="margin:.5rem 0 .2rem;padding:.55rem .7rem;border-radius:14px;background:rgba(37,99,235,.07);border:1.5px solid rgba(37,99,235,.2)">';
  if(iv.includes(me)){const s=st(me);h+='<div style="display:flex;gap:.4rem;flex-wrap:wrap;align-items:center"><b style="font-size:.9rem">Toi :</b><button class="chip'+(s==='o'?' on':'')+'" data-act="ak-ok" data-k="'+k+'" data-id="'+esc(key)+'">✅ Je serai là</button><button class="chip'+(s==='n'?' on':'')+'" data-act="ak-no" data-k="'+k+'" data-id="'+esc(key)+'">🙅 Absent</button></div>'}
- if(adm){h+='<div style="font-size:.88rem;margin-top:.4rem;line-height:1.5">✅ <b>'+ok.length+'</b> présent'+(ok.length>1?'s':'')+(ok.length?' : '+esc(ok.map(nm).join(', ')):'')+'<br>🙅 <b>'+no.length+'</b> absent'+(no.length>1?'s':'')+(no.length?' : '+esc(no.map(nm).join(', ')):'')+'<br>❔ <b>'+wait.length+'</b> pas encore confirmé'+(wait.length?' : '+esc(wait.map(nm).join(', ')):'')+'</div>'+(wait.length?'<button class="chip" style="margin-top:.4rem;font-weight:700" data-act="ak-rl" data-k="'+k+'" data-id="'+esc(key)+'">🔔 Relancer ceux qui n’ont pas confirmé ('+wait.length+')</button>':'')+'<div class="mut" style="font-size:.78rem;margin-top:.3rem">Après un changement de date, d’heure ou de lieu, chacun doit reconfirmer : la carte revient sur son accueil.</div>'}
+ if(adm){h+='<div style="font-size:.88rem;margin-top:.4rem;line-height:1.5">✅ <b>'+ok.length+'</b> présent'+(ok.length>1?'s':'')+(ok.length?' : '+ok.map(id=>esc(nm(id))+(st0(id)==='v'?' <span title="dispo au sondage" style="opacity:.7">🗳</span>':'')).join(', '):'')+'<br>🙅 <b>'+no.length+'</b> absent'+(no.length>1?'s':'')+(no.length?' : '+esc(no.map(nm).join(', ')):'')+'<br>❔ <b>'+wait.length+'</b> pas encore confirmé'+(wait.length?' : '+esc(wait.map(nm).join(', ')):'')+'</div>'+(wait.length?'<button class="chip" style="margin-top:.4rem;font-weight:700" data-act="ak-rl" data-k="'+k+'" data-id="'+esc(key)+'">🔔 Relancer ceux qui n’ont pas confirmé ('+wait.length+')</button>':'')+'<div class="mut" style="font-size:.78rem;margin-top:.3rem">Ceux qui étaient dispo au sondage pour cette date comptent présents d’office (🗳) ; les autres doivent confirmer. Après un changement de date, d’heure ou de lieu, chacun doit reconfirmer : la carte revient sur son accueil.</div>'}
  return h+'</div>'}
 function amAckRelance(k,key){const a=amc(),o=amAckGet(k,key);if(!a||!o||o.st!=='f')return;const sg=amAckSig(o),R=amAckAll(k,key),me=a.me.id,f=o.ds.find(x=>x.i===o.fd);
- const L=(o.iv||[]).filter(id=>id!==me&&!(R[amAckKey(k,id)]&&R[amAckKey(k,id)].ak===sg));if(!L.length){toast('Tout le monde a confirmé 👍',2500);return}
+ const L=(o.iv||[]).filter(id=>id!==me&&!amAckSt(o,R[amAckKey(k,id)],sg));if(!L.length){toast('Tout le monde a confirmé 👍',2500);return}
  const t=(k==='rn'?'te rappelle la réunion de '+chName(key):'te rappelle la réunion « '+rpN(o)+' »')+' : '+rnDs(f)+(o.pl?' · '+o.pl.slice(0,25):'')+'. Confirme ta présence sur l’accueil de l’appli';
  if(k==='rn')rnSave(key,o,{to:L,t});else rpSave(o,{to:L,t});toast('🔔 '+L.length+' personne'+(L.length>1?'s':'')+' relancée'+(L.length>1?'s':''),3000)}
 function amTodoVoteCard(){const L=amTodoVotes();if(!L.length)return '';/* 2.82.159 : couleurs fixes (lisible aussi en mode sombre) */
