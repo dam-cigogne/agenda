@@ -3302,7 +3302,7 @@ var Q=M["index"];window.QRCodeLib=Q;window.qrMatrix=function(txt,ec){var q=new Q
 (function(){
 'use strict';
 /* ========= Agenda · données, dates, récurrences, .ics, sauvegarde ========= */
-const APP_VERSION='2.82.320';
+const APP_VERSION='2.82.321';
 /* Appli « Amicale » : même code, publiée aussi sur dam-cigogne.github.io/amicale/ (seul l'onglet du groupe). Mémoire séparée : préfixe agd-am- */
 const AMI=/\/amicale(\/|$)/.test(location.pathname)||/[?&]amicale=1/.test(location.search);
 const P=AMI?'agd-am-':'agd-';
@@ -3310,6 +3310,7 @@ const K={data:P+'data',set:P+'settings',meta:P+'meta',fired:P+'fired',ms:P+'ms'}
 const BACKUP_FILE=AMI?'amicale-sauvegarde.json':'agenda-sauvegarde.json';
 const ICS_FILE='agenda.ics';
 const CHANGELOG=[
+{v:'2.82.321',d:'13/12/2026',items:['📺 <b>Télécommande · dongle Android TV</b> : le lien de l’appli Écran ne s’ouvrait pas sur iPhone (une appli Android s’installe sur le dongle, pas sur le téléphone). L’adresse est maintenant affichée en clair, avec « 📋 Copier », et la marche à suivre avec l’appli Downloader.']},
 {v:'2.82.320',d:'11/12/2026',items:['📜 <b>Stock : historique complet</b>. Plus de limite à 30 lignes : les plus anciennes sont gardées à part, avec le bouton « 📜 Voir les … plus anciens ».','🗑 <b>Administrateurs : retirer une ligne d’erreur</b> de l’historique, soit la ligne seulement, soit la ligne et la correction du stock (ex. un −1 en trop remet +1). Commentaires 💬 possibles aussi sur les anciennes lignes.']},
 {v:'2.82.319',d:'11/12/2026',items:['💬 <b>Stock : commentaires sur l’historique</b>. Touche 💬 au bout d’une ligne (ex. « −1 · Colonel ADENOS ») et écris ta note : remis en main propre, retour, erreur corrigée… Elle s’affiche sous la ligne et se partage avec le bureau.']},
 {v:'2.82.318',d:'11/12/2026',items:['💶 <b>Rappel SumUp</b> : les 2 derniers jours du mois (et jusqu’au 6 du mois suivant s’il manque), le bureau voit sur l’accueil « Rapport SumUp à entrer », avec une fenêtre une fois par jour. Un bouton colle le rapport, « Plus tard » cache le rappel pour la journée.','📋 <b>Ordre du jour</b> : le point « Ventes du bar » se remplit tout seul avec le total SumUp du mois, les frais et les ventes par personne.']},
@@ -10216,6 +10217,7 @@ async function act(a,el,e){
    if(!pick&&r==='ok'){const inp=$('#catcol-in');if(inp&&inp.value)pick=inp.value}
    if(pick){const old=$('#catcol-in')?null:null;c.color=pick;FEV_C=null;saveSet();render();toast('🎨 « '+c.name+' » : nouvelle couleur',2500)}
    break}
+  case 'txt-copy':ficheCopy(ds_.u||'','📋 Adresse copiée');break;
   case 'shcopy':{const x=CUR&&CUR.sh;if(!x)break;openEditor({date:CUR.date,copy:Object.assign({},x,{title:x._t,cat:S.cats[0].id,hi:0,ocal:'',ocat:''})});break}
   case 'del':deleteCur();break;
   case 'delfromedit':{const id=ED&&ED.id,oc=ED&&ED.occ;if(id){CUR={id,date:oc};deleteCur()}break}
@@ -17354,7 +17356,7 @@ async function odjRmSend(off){if(!ODJ_RM.c||demo||!ecrSrv())return;const I=await
 function odjRmGo(dl){const o=odjGet();if(!o)return;const N=odjSlides(o).length;ODJ_RM.n=Math.max(0,Math.min(N-1,ODJ_RM.n+dl));odjRmUpd(1);odjRmSoon()}
 async function odjRm(){if(ODJ_RM.on){ODJ_RM.on=0;odjRmSend(true).catch(()=>{});odjRender(1);toast('🎮 Télécommande arrêtée : l’écran repasse en attente',3000);return}
  let last='';try{last=localStorage.getItem('agd-ecr-last')||''}catch(e){}const u=ecrUrl(),apk=(ECR_RELAY||(FAM_URL_DEF&&famUrl()===FAM_URL_DEF))?amPub()+'ecran.apk':'';
- const v=await amForm('🎮 Télécommande','<b>1.</b> Sur l’écran (ordinateur branché au projecteur, TV…), ouvre :<br><a href="'+esc(u)+'" target="_blank" rel="noopener" style="word-break:break-all">'+esc(u)+'</a>'+(apk?'<br>📺 Dongle Android TV : installe l’appli <a href="'+esc(apk)+'" target="_blank" rel="noopener">'+(ECR_RELAY?'Asso malin':'Amicale')+' – Écran</a>.':'')+'<br><b>2.</b> Un code s’affiche sur l’écran : tape-le ici.<br><b>3.</b> Ton téléphone fait avancer l’écran (‹ ›) et tu prends tes notes sous chaque point.',[{k:'c',l:'Code affiché sur l’écran',v:last,ph:'ABCD-EFGH'}],'📺 Relier l’écran');
+ const v=await amForm('🎮 Télécommande','<b>1.</b> Sur l’écran (ordinateur branché au projecteur, TV…), ouvre :<br><a href="'+esc(u)+'" target="_blank" rel="noopener" style="word-break:break-all">'+esc(u)+'</a>'+(apk?'<br>📺 <b>Dongle Android TV</b> : l’appli « '+(ECR_RELAY?'Asso malin':'Amicale')+' – Écran » s’installe <u>sur le dongle</u>, pas sur le téléphone. Sur le dongle, installe l’appli gratuite <b>Downloader</b> (Play Store), puis tape cette adresse :<span style="display:block;margin:.35rem 0;padding:.45rem .6rem;border-radius:10px;background:var(--soft,#f1f5f9);font-family:ui-monospace,monospace;font-weight:700;word-break:break-all;user-select:all">'+esc(apk.replace(/^https?:\/\//,''))+'</span><button type="button" class="chip" data-act="txt-copy" data-u="'+esc(apk)+'">📋 Copier l’adresse</button> Downloader télécharge l’appli : touche « Installer ».':'')+'<br><b>2.</b> Un code s’affiche sur l’écran : tape-le ici.<br><b>3.</b> Ton téléphone fait avancer l’écran (‹ ›) et tu prends tes notes sous chaque point.',[{k:'c',l:'Code affiché sur l’écran',v:last,ph:'ABCD-EFGH'}],'📺 Relier l’écran');
  if(!v)return;const c=String(v.c||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length!==8||[...c].some(x=>!ECR_A.includes(x))){toast('Code incorrect : 8 lettres et chiffres, comme sur l’écran',3500);return}
  try{localStorage.setItem('agd-ecr-last',c)}catch(e){}ODJ_RM={on:1,c,n:0,js:'',v:0,t:null,err:'',ph:new Set()};ODJ_NOTES=true;odjRender(1);await odjRmSend();if(!ODJ_RM.err)toast('📺 Écran relié ! ‹ › en bas pour avancer',4000)}
 
