@@ -3302,7 +3302,7 @@ var Q=M["index"];window.QRCodeLib=Q;window.qrMatrix=function(txt,ec){var q=new Q
 (function(){
 'use strict';
 /* ========= Agenda · données, dates, récurrences, .ics, sauvegarde ========= */
-const APP_VERSION='2.82.321';
+const APP_VERSION='2.82.322';
 /* Appli « Amicale » : même code, publiée aussi sur dam-cigogne.github.io/amicale/ (seul l'onglet du groupe). Mémoire séparée : préfixe agd-am- */
 const AMI=/\/amicale(\/|$)/.test(location.pathname)||/[?&]amicale=1/.test(location.search);
 const P=AMI?'agd-am-':'agd-';
@@ -3310,6 +3310,7 @@ const K={data:P+'data',set:P+'settings',meta:P+'meta',fired:P+'fired',ms:P+'ms'}
 const BACKUP_FILE=AMI?'amicale-sauvegarde.json':'agenda-sauvegarde.json';
 const ICS_FILE='agenda.ics';
 const CHANGELOG=[
+{v:'2.82.322',d:'13/12/2026',items:['📺 <b>Écran de réunion</b> : l’écran n’abandonne plus l’ordre du jour quand l’horloge du dongle ou de la TV est fausse. Si l’envoi échoue, le téléphone dit pourquoi (code, connexion, taille).']},
 {v:'2.82.321',d:'13/12/2026',items:['📺 <b>Télécommande · dongle Android TV</b> : le lien de l’appli Écran ne s’ouvrait pas sur iPhone (une appli Android s’installe sur le dongle, pas sur le téléphone). L’adresse est maintenant affichée en clair, avec « 📋 Copier », et la marche à suivre avec l’appli Downloader.']},
 {v:'2.82.320',d:'11/12/2026',items:['📜 <b>Stock : historique complet</b>. Plus de limite à 30 lignes : les plus anciennes sont gardées à part, avec le bouton « 📜 Voir les … plus anciens ».','🗑 <b>Administrateurs : retirer une ligne d’erreur</b> de l’historique, soit la ligne seulement, soit la ligne et la correction du stock (ex. un −1 en trop remet +1). Commentaires 💬 possibles aussi sur les anciennes lignes.']},
 {v:'2.82.319',d:'11/12/2026',items:['💬 <b>Stock : commentaires sur l’historique</b>. Touche 💬 au bout d’une ligne (ex. « −1 · Colonel ADENOS ») et écris ta note : remis en main propre, retour, erreur corrigée… Elle s’affiche sous la ligne et se partage avec le bureau.']},
@@ -17351,14 +17352,14 @@ async function odjRmSend(off){if(!ODJ_RM.c||demo||!ecrSrv())return;const I=await
  try{if(off){await ecrPut(I.pid,k,await ecrEnc(I.key,{on:0,t:Date.now()}));return}const o=odjGet();if(!o)return;const S_=odjSlides(o),js=JSON.stringify(S_);ODJ_RM.n=Math.max(0,Math.min(S_.length-1,ODJ_RM.n));
   if(js!==ODJ_RM.js){const PH=ODJ_RM.ph||(ODJ_RM.ph=new Set());for(const mm of js.matchAll(/data-cxph=\\"([^"\\]+)/g)){const pid=mm[1];if(PH.has(pid))continue;const u=await amCxPhGet(pid);if(!u)continue;const hh=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('agd-ecran-ph:'+ODJ_RM.c+':'+pid)))).slice(0,16).map(y=>y.toString(16).padStart(2,'0')).join('');await ecrPut(hh,k,await ecrEnc(I.key,{u}));PH.add(pid)}const v=Date.now();await ecrPut(I.id,k,await ecrEnc(I.key,{S:S_,ti:odjInfo(o).nm}));ODJ_RM.js=js;ODJ_RM.v=v}
   await ecrPut(I.pid,k,await ecrEnc(I.key,{v:ODJ_RM.v,n:ODJ_RM.n,on:1,t:Date.now()}));ODJ_RM.err=''}
- catch(e){const pr=String(e&&e.message)==='pris';ODJ_RM.err=pr?'écran relié à un autre téléphone':'pas de connexion';if(pr)toast('📺 Cet écran est déjà relié à un autre téléphone : sur l’écran, choisis « 🔄 Nouveau code » puis recommence',7000)}
+ catch(e){const em=String(e&&e.message||''),pr=em==='pris',hs=/^http (\d+)/.exec(em);ODJ_RM.err=pr?'écran relié à un autre téléphone':hs?(hs[1]==='413'?'ordre du jour trop lourd pour l’écran':'serveur indisponible')+' ('+hs[1]+')':'pas de connexion';if(pr)toast('📺 Cet écran est déjà relié à un autre téléphone : sur l’écran, choisis « 🔄 Nouveau code » puis recommence',7000)}
  odjRmUpd()}
 function odjRmGo(dl){const o=odjGet();if(!o)return;const N=odjSlides(o).length;ODJ_RM.n=Math.max(0,Math.min(N-1,ODJ_RM.n+dl));odjRmUpd(1);odjRmSoon()}
 async function odjRm(){if(ODJ_RM.on){ODJ_RM.on=0;odjRmSend(true).catch(()=>{});odjRender(1);toast('🎮 Télécommande arrêtée : l’écran repasse en attente',3000);return}
  let last='';try{last=localStorage.getItem('agd-ecr-last')||''}catch(e){}const u=ecrUrl(),apk=(ECR_RELAY||(FAM_URL_DEF&&famUrl()===FAM_URL_DEF))?amPub()+'ecran.apk':'';
  const v=await amForm('🎮 Télécommande','<b>1.</b> Sur l’écran (ordinateur branché au projecteur, TV…), ouvre :<br><a href="'+esc(u)+'" target="_blank" rel="noopener" style="word-break:break-all">'+esc(u)+'</a>'+(apk?'<br>📺 <b>Dongle Android TV</b> : l’appli « '+(ECR_RELAY?'Asso malin':'Amicale')+' – Écran » s’installe <u>sur le dongle</u>, pas sur le téléphone. Sur le dongle, installe l’appli gratuite <b>Downloader</b> (Play Store), puis tape cette adresse :<span style="display:block;margin:.35rem 0;padding:.45rem .6rem;border-radius:10px;background:var(--soft,#f1f5f9);font-family:ui-monospace,monospace;font-weight:700;word-break:break-all;user-select:all">'+esc(apk.replace(/^https?:\/\//,''))+'</span><button type="button" class="chip" data-act="txt-copy" data-u="'+esc(apk)+'">📋 Copier l’adresse</button> Downloader télécharge l’appli : touche « Installer ».':'')+'<br><b>2.</b> Un code s’affiche sur l’écran : tape-le ici.<br><b>3.</b> Ton téléphone fait avancer l’écran (‹ ›) et tu prends tes notes sous chaque point.',[{k:'c',l:'Code affiché sur l’écran',v:last,ph:'ABCD-EFGH'}],'📺 Relier l’écran');
  if(!v)return;const c=String(v.c||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length!==8||[...c].some(x=>!ECR_A.includes(x))){toast('Code incorrect : 8 lettres et chiffres, comme sur l’écran',3500);return}
- try{localStorage.setItem('agd-ecr-last',c)}catch(e){}ODJ_RM={on:1,c,n:0,js:'',v:0,t:null,err:'',ph:new Set()};ODJ_NOTES=true;odjRender(1);await odjRmSend();if(!ODJ_RM.err)toast('📺 Écran relié ! ‹ › en bas pour avancer',4000)}
+ try{localStorage.setItem('agd-ecr-last',c)}catch(e){}ODJ_RM={on:1,c,n:0,js:'',v:0,t:null,err:'',ph:new Set()};ODJ_NOTES=true;odjRender(1);await odjRmSend();if(!ODJ_RM.err)toast('📺 Écran relié ! ‹ › en bas pour avancer',4000);else toast('⚠️ L’écran n’a pas reçu l’ordre du jour : '+ODJ_RM.err+'. Vérifie le code, puis réessaie.',8000)}
 
 function odjInfo(o){const a=amc()||{},fx=(o.ds||[]).find(x=>x.i===o.fd);return{nm:ODJ.ty==='rn'?'Réunion de '+chName(ODJ.id):(o.t||'Réunion')+' · '+rpEvN(o),dt:fx?rnDl(fx):'',pl:o.pl||'',am:((a.em||'👥')+' '+(a.nm||'')).trim()}}
 function odjGroups(P){const G=[];let cur=null;P.forEach(x=>{if(x.k==='h'){cur={h:x,L:[]};G.push(cur)}else{if(!cur){cur={h:null,L:[]};G.push(cur)}cur.L.push(x)}});return G}
