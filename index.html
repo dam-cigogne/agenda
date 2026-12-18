@@ -3302,7 +3302,7 @@ var Q=M["index"];window.QRCodeLib=Q;window.qrMatrix=function(txt,ec){var q=new Q
 (function(){
 'use strict';
 /* ========= Agenda · données, dates, récurrences, .ics, sauvegarde ========= */
-const APP_VERSION='2.82.330';
+const APP_VERSION='2.82.331';
 /* Appli « Amicale » : même code, publiée aussi sur dam-cigogne.github.io/amicale/ (seul l'onglet du groupe). Mémoire séparée : préfixe agd-am- */
 const AMI=/\/amicale(\/|$)/.test(location.pathname)||/[?&]amicale=1/.test(location.search);
 const P=AMI?'agd-am-':'agd-';
@@ -3310,6 +3310,7 @@ const K={data:P+'data',set:P+'settings',meta:P+'meta',fired:P+'fired',ms:P+'ms'}
 const BACKUP_FILE=AMI?'amicale-sauvegarde.json':'agenda-sauvegarde.json';
 const ICS_FILE='agenda.ics';
 const CHANGELOG=[
+{v:'2.82.331',d:'18/12/2026',items:['👥 <b>Confier un point ou un chapitre à plusieurs personnes</b>, ou à « Tout le bureau » d’un toucher. Chacune reçoit la demande et écrit sa partie (son avis, un petit truc à ajouter) de son côté. Tu vois chaque réponse sous le point et tu les valides une par une.']},
 {v:'2.82.330',d:'18/12/2026',items:['📨 « Parties demandées » en haut de l’ordre du jour montre aussi les personnes à qui un chapitre entier est confié, avec la couleur de suivi : 📨 en attente, 📥 à valider, ✅ fait.']},
 {v:'2.82.329',d:'18/12/2026',items:['🔔 <b>Demander un point ou un chapitre envoie toujours la notification</b>, tout de suite, comme pour les réunions. La page confirme « Demande envoyée à … ». Les boutons SMS / WhatsApp restent en plus, et « 🔔 Renvoyer la notification » sert de relance.']},
 {v:'2.82.328',d:'18/12/2026',items:['🎨 <b>Suivi en couleur</b> des points et chapitres demandés : 📨 ambre = envoyé, en attente du retour ; 📥 bleu = retour reçu, à valider ; ✅ vert = retour ajouté.','💶 <b>Bilan et ventes du bar</b> : pour une réunion qui a lieu le mois suivant (ex. réunion de décembre le 5 janvier), le bilan, le classement et « Ventes du bar » prennent le mois de la réunion (décembre), plus le mois d’avant. Le choix « Mois précédent » reste possible.','📨 « Demander à chacun sa partie » : tu n’apparais plus dans la liste (pas besoin de t’écrire). Le message nomme le chapitre confié, et parle de « ➕ Proposer un point » seulement si la personne a un chapitre. La croix de fermeture est de nouveau visible, les 3 étapes sont expliquées en haut, et un bouton « ✅ Terminé · retour à l’ordre du jour » ferme la page.']},
@@ -17274,7 +17275,7 @@ function amHelpPop(k){
 /* 2.82.229 : 📋 Ordre du jour d’une réunion : page dédiée (parties avec sous-titre, points avec détails, qui présente, durée),
    projection plein écran (rétroprojecteur, télé), impression / PDF et texte à copier. Les anciens points restent tels quels. */
 let ODJ=null;const ODJ_MAX=3000;/* 2.82.233 : détails et notes jusqu’à 3000 caractères par point (avant 600 / 800) */
-function odjPtC(x){const T=(v,n)=>String(v==null?'':v).slice(0,n),r={i:T(x.i,10),t:T(x.t,120),x:x.x?1:0};if(x.k==='h')r.k='h';if(x.d)r.d=T(x.d,ODJ_MAX);if(x.w)r.w=T(x.w,40);if(x.nt)r.nt=T(x.nt,ODJ_MAX);if(x.ev)r.ev=T(x.ev,60);if(x.q)r.q=1;if(x.ra)r.ra=T(x.ra,60);if(x.ag)r.ag=T(x.ag,12);if(Array.isArray(x.ph)){const P=x.ph.filter(p=>/^oph[a-z0-9]{1,20}$/.test(p)).slice(0,8);if(P.length)r.ph=P}if(x.sp)r.sp=1;const mn=Math.round(+x.mn)||0;if(mn>0)r.mn=Math.min(240,mn);return r}
+function odjPtC(x){const T=(v,n)=>String(v==null?'':v).slice(0,n),r={i:T(x.i,10),t:T(x.t,120),x:x.x?1:0};if(x.k==='h')r.k='h';if(x.d)r.d=T(x.d,ODJ_MAX);if(x.w)r.w=T(x.w,240);if(x.nt)r.nt=T(x.nt,ODJ_MAX);if(x.ev)r.ev=T(x.ev,60);if(x.q)r.q=1;if(x.ra)r.ra=T(x.ra,60);if(x.ag)r.ag=T(x.ag,12);if(Array.isArray(x.ph)){const P=x.ph.filter(p=>/^oph[a-z0-9]{1,20}$/.test(p)).slice(0,8);if(P.length)r.ph=P}if(x.sp)r.sp=1;const mn=Math.round(+x.mn)||0;if(mn>0)r.mn=Math.min(240,mn);return r}
 function odjGet(){if(!ODJ)return null;return ODJ.ty==='rn'?rnGet(ODJ.id):rpGet(ODJ.id)}
 function odjSave(o){if(ODJ.ty==='rn')rnSave(ODJ.id,o,false);else{o.id=ODJ.id;rpSave(o,false)}try{if(ODJ_RM.on)odjRmSoon()}catch(e){}}
 /* 2.82.268 : ⚡ préparation automatique de la réunion mensuelle, 📝 points notés au fil du mois, 🎮 télécommande + 📺 écran (ordinateur, TV) */
@@ -17632,6 +17633,7 @@ let ODJ_SW=[];
 const odjTk=()=>Date.now().toString(36);
 function odjWhoMatch(w){const L=amList(),N=v=>norm(String(v||'')).replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim(),out=[],miss=[];
  String(w||'').split(/\s*(?:[\/,;&+]|\set\s)\s*/i).map(s=>s.trim()).filter(Boolean).forEach(tk=>{const t=N(tk);if(!t)return;
+  if(t==='tout le bureau'||t==='tous'||t==='bureau'){L.forEach(p=>{if(p.n&&p.n!=='?'&&!out.includes(p))out.push(p)});return}
   const hit=(t==='moi'?L.find(p=>p.self):null)||L.find(p=>[p.n,p.sn,amPren(p.n,p.sn),p.t].some(v=>v&&N(v)===t))||(t.length>=3?L.find(p=>(' '+N(p.n)+' ').includes(' '+t+' ')||(p.t&&(N(p.t).startsWith(t)||(N(p.t).length>=5&&t.startsWith(N(p.t)))))):null);
   if(hit){if(!out.includes(hit))out.push(hit)}else miss.push(tk)});return {out,miss}}
 const odjVid=(ty,key,u)=>ty==='rn'?rvId(key,u):rxId(key,u);
@@ -17661,10 +17663,14 @@ function odjAskSum(o){if(!ODJ)return '';const P=o.pts.filter(x=>x.k!=='h'&&x.q&&
 /* feuille « Demander à chacun sa partie » */
 /* 2.82.276 : « 👤 Confier à… » sur chaque point : on choisit la personne dans la liste, puis on peut lui demander le point tout de suite */
 async function odjWho(i){const o=odjGet();if(!o)return;const x=o.pts.find(y=>y.i===i);if(!x)return;const L=amList().filter(p=>p.n&&p.n!=='?').sort((p,q)=>(q.self?1:0)-(p.self?1:0)||String(p.n).localeCompare(String(q.n),'fr'));
- const r=await ask({title:'👤 Qui présente « '+String(x.t).slice(0,50)+' » ?',text:'Choisis la personne : elle pourra préparer ce point depuis son accueil.',btns:L.map((p,k)=>({label:(p.self?'Moi ('+(p.sn||p.n)+')':(p.sn&&p.sn!==p.n?p.sn+' · ':'')+p.n)+(p.t?' — '+p.t:''),value:'p'+k})).concat([{label:'✍️ Autre (taper un nom)',value:'t'},x.w?{label:'🚫 Personne',value:'0'}:null,{label:'Annuler',value:null}].filter(Boolean))});
- if(!r)return;let w='';if(r==='t'){const v=await amForm('👤 Qui présente ?','',[{k:'w',l:'Nom, prénom ou titre',v:x.w||'',ph:'Ex. Trésorière, Marie…'}],'OK');if(!v)return;w=String(v.w||'').trim().slice(0,40)}else if(r!=='0'){const p=L[+r.slice(1)];w=p?String(p.n).slice(0,40):''}
- const o2=odjGet(),x2=o2&&o2.pts.find(y=>y.i===i);if(!x2)return;x2.w=w;odjSave(o2);odjRender(1);
- if(w){const p=L.find(q=>String(q.n).slice(0,40)===w);if(p&&!p.self){const r2=await ask({title:'📨 Lui demander maintenant ?',text:(p.sn||p.n)+(x.k==='h'?' reçoit tout ce chapitre (ses points + « ➕ Proposer un point ») et le prépare depuis son accueil.':' reçoit seulement ce point et le prépare depuis son accueil.'),btns:[{label:x.k==='h'?'📨 Demander le chapitre':'📨 Demander ce point',value:'ok',cls:'pri'},{label:'Plus tard',value:null}]});if(r2==='ok')odjSendParts(i)}}}
+ /* 2.82.331 : une ou plusieurs personnes, ou tout le bureau ; chacune répond de son côté et tu valides chaque réponse */
+ const r=await ask({title:'👤 Qui présente « '+String(x.t).slice(0,50)+' » ?',text:'Une personne, plusieurs, ou tout le bureau : chacune pourra écrire sa partie (son avis, un petit truc à ajouter) depuis son accueil.',btns:[{label:'👥 Tout le bureau ('+L.length+')',value:'all',cls:'pri'},{label:'☑️ Choisir une ou plusieurs personnes…',value:'pick'},{label:'✍️ Autre (taper un nom)',value:'t'}].concat(x.w?[{label:'🚫 Personne',value:'0'}]:[],[{label:'Annuler',value:null}])});
+ if(!r)return;let w='',P=[];
+ if(r==='all'){w='Tout le bureau';P=L}
+ else if(r==='pick'){const cur=odjWhoMatch(x.w).out.map(p=>p.id),sel=await amPickRl('👤 Qui présente ?','Coche une ou plusieurs personnes.',L.map(p=>p.id),cur,id=>{const p=L.find(q=>q.id===id);return p?(p.self?'Moi ('+(p.sn||p.n)+')':p.n)+(p.t?' — '+p.t:''):id},'✅ Confier');if(!sel||!sel.length)return;P=L.filter(p=>sel.includes(p.id));w=P.length===L.length?'Tout le bureau':P.map(p=>p.n).join(' / ').slice(0,240)}
+ else if(r==='t'){const v=await amForm('👤 Qui présente ?','Plusieurs noms possibles, séparés par « / ».',[{k:'w',l:'Nom, prénom ou titre',v:x.w||'',ph:'Ex. Trésorière / Marie'}],'OK');if(!v)return;w=String(v.w||'').trim().slice(0,240);P=odjWhoMatch(w).out}
+ const o2=odjGet(),x2=o2&&o2.pts.find(y=>y.i===i);if(!x2)return;if(x2.w!==w)delete x2.q;x2.w=w;odjSave(o2);odjRender(1);
+ const others=P.filter(p=>!p.self);if(w&&others.length){const r2=await ask({title:'📨 Leur demander maintenant ?',text:(others.length>1?others.length+' personnes reçoivent':(others[0].sn||others[0].n)+' reçoit')+(x.k==='h'?' tout ce chapitre (ses points + « ➕ Proposer un point »)':' ce point')+' et chacune répond de son côté depuis son accueil.',btns:[{label:x.k==='h'?'📨 Demander le chapitre':'📨 Demander ce point',value:'ok',cls:'pri'},{label:'Plus tard',value:null}]});if(r2==='ok')odjSendParts(i)}}
 /* 2.82.326 : confier un chapitre entier — ses points héritent de « qui présente » du chapitre ; la personne peut proposer de nouveaux points (texte, photos, surprise) */
 const odjHOf=(o,x)=>{let h=null;for(const y of (o&&o.pts)||[]){if(y.k==='h')h=y;if(y.i===x.i)return y.k==='h'?y:h}return null};
 const odjWE=(o,x)=>(x&&x.w)||((odjHOf(o,x)||{}).w)||'';
