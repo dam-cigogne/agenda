@@ -3302,7 +3302,7 @@ var Q=M["index"];window.QRCodeLib=Q;window.qrMatrix=function(txt,ec){var q=new Q
 (function(){
 'use strict';
 /* ========= Agenda · données, dates, récurrences, .ics, sauvegarde ========= */
-const APP_VERSION='2.82.329';
+const APP_VERSION='2.82.330';
 /* Appli « Amicale » : même code, publiée aussi sur dam-cigogne.github.io/amicale/ (seul l'onglet du groupe). Mémoire séparée : préfixe agd-am- */
 const AMI=/\/amicale(\/|$)/.test(location.pathname)||/[?&]amicale=1/.test(location.search);
 const P=AMI?'agd-am-':'agd-';
@@ -3310,6 +3310,7 @@ const K={data:P+'data',set:P+'settings',meta:P+'meta',fired:P+'fired',ms:P+'ms'}
 const BACKUP_FILE=AMI?'amicale-sauvegarde.json':'agenda-sauvegarde.json';
 const ICS_FILE='agenda.ics';
 const CHANGELOG=[
+{v:'2.82.330',d:'18/12/2026',items:['📨 « Parties demandées » en haut de l’ordre du jour montre aussi les personnes à qui un chapitre entier est confié, avec la couleur de suivi : 📨 en attente, 📥 à valider, ✅ fait.']},
 {v:'2.82.329',d:'18/12/2026',items:['🔔 <b>Demander un point ou un chapitre envoie toujours la notification</b>, tout de suite, comme pour les réunions. La page confirme « Demande envoyée à … ». Les boutons SMS / WhatsApp restent en plus, et « 🔔 Renvoyer la notification » sert de relance.']},
 {v:'2.82.328',d:'18/12/2026',items:['🎨 <b>Suivi en couleur</b> des points et chapitres demandés : 📨 ambre = envoyé, en attente du retour ; 📥 bleu = retour reçu, à valider ; ✅ vert = retour ajouté.','💶 <b>Bilan et ventes du bar</b> : pour une réunion qui a lieu le mois suivant (ex. réunion de décembre le 5 janvier), le bilan, le classement et « Ventes du bar » prennent le mois de la réunion (décembre), plus le mois d’avant. Le choix « Mois précédent » reste possible.','📨 « Demander à chacun sa partie » : tu n’apparais plus dans la liste (pas besoin de t’écrire). Le message nomme le chapitre confié, et parle de « ➕ Proposer un point » seulement si la personne a un chapitre. La croix de fermeture est de nouveau visible, les 3 étapes sont expliquées en haut, et un bouton « ✅ Terminé · retour à l’ordre du jour » ferme la page.']},
 {v:'2.82.327',d:'18/12/2026',items:['🎤 <b>Ta partie pour la réunion</b> : la carte explique qu’elle reste sur l’accueil jusqu’à la réunion et qu’on peut revenir quand on veut. Chaque point montre son état (à écrire, ⏳ en attente, ✅ ajouté, ✕ refusé). Un point déjà ajouté reste visible avec « ➕ Compléter ».']},
@@ -17652,10 +17653,11 @@ function odjRepH(x,adm){if(!ODJ||!x.q)return '';const a=amc();if(!a)return '';co
   h+='<div style="margin:.3rem 0 .1rem;font-size:.85rem">🎤 <b>C’est toi qui présentes</b>'+(st==='att'?' · ⏳ ta partie est envoyée, en attente de validation':st==='ok'?' · ✅ ta partie a été ajoutée':st==='no'?' · ✕ ta partie a été refusée, tu peux en renvoyer une':'')+(st==='ok'?'':' <button class="chip" data-act="odj-rp" data-ty="'+ODJ.ty+'" data-id="'+esc(ODJ.id)+'" data-i="'+esc(x.i)+'">✏️ '+(st==='att'?'Modifier ma partie':'Écrire ma partie')+'</button>')+'</div>'}
  return h}
 /* en haut de l’ordre du jour (bureau) : qui a répondu */
-function odjAskSum(o){if(!ODJ)return '';const P=o.pts.filter(x=>x.k!=='h'&&x.q&&x.w);if(!P.length)return '';const R=odjReps(ODJ.ty,ODJ.id),M=new Map();
- P.forEach(x=>odjWhoMatch(x.w).out.forEach(p=>{if(!M.has(p.id))M.set(p.id,{p,n:0,r:0});const m=M.get(p.id);m.n++;if(R.some(r=>r.i===x.i&&(r.u===p.id||r.u===String(p.id).slice(0,6))))m.r++}));
- const att=R.filter(r=>{const x=o.pts.find(y=>y.i===r.i);return x&&odjRs(x,r)==='att'}).length;
- return '<div style="margin:.4rem 0;padding:.45rem .6rem;border-radius:.7rem;background:rgba(124,58,237,.08);font-size:.86rem"><b>📨 Parties demandées</b>'+(att?' · <b style="color:#c2410c">'+att+' réponse'+(att>1?'s':'')+' à valider</b>':'')+'<div style="display:flex;gap:.3rem;flex-wrap:wrap;margin-top:.3rem">'+[...M.values()].map(m=>'<span class="chip" style="font-size:.8rem">'+(m.r>=m.n?'✅ ':'⏳ ')+esc(m.p.self?'Moi':m.p.n)+' '+m.r+'/'+m.n+'</span>').join('')+'</div></div>'}
+function odjAskSum(o){if(!ODJ)return '';const P=o.pts.filter(x=>x.k!=='h'&&x.q&&odjWE(o,x));if(!P.length)return '';const R=odjReps(ODJ.ty,ODJ.id),M=new Map(),me=u=>p=>(u===p.id||u===String(p.id).slice(0,6));
+ P.forEach(x=>odjWhoMatch(odjWE(o,x)).out.forEach(p=>{if(!M.has(p.id))M.set(p.id,{p,n:0,r:0,a:0});const m=M.get(p.id),Rx=R.filter(r=>r.i===x.i&&me(r.u)(p));m.n++;if(Rx.length)m.r++;if(Rx.some(r=>odjRs(x,r)==='att'))m.a++}));
+ R.filter(r=>r.h).forEach(r=>{const h=o.pts.find(y=>y.i===r.h);if(!h||odjRs(h,r)!=='att')return;M.forEach(m=>{if(me(r.u)(m.p))m.a++})});
+ const att=R.filter(r=>{const x=o.pts.find(y=>y.i===(r.h||r.i));return x&&odjRs(x,r)==='att'}).length;
+ return '<div style="margin:.4rem 0;padding:.45rem .6rem;border-radius:.7rem;background:rgba(124,58,237,.08);font-size:.86rem"><b>📨 Parties demandées</b>'+(att?' · <b style="color:#c2410c">'+att+' réponse'+(att>1?'s':'')+' à valider</b>':'')+'<div style="display:flex;gap:.3rem;flex-wrap:wrap;margin-top:.3rem">'+[...M.values()].map(m=>{const c=m.a?ODJ_STC.rec:m.r>=m.n?ODJ_STC.ok:ODJ_STC.env;return '<span class="chip" style="font-size:.8rem;background:'+c[0]+'!important;border:2px solid '+c[1]+'!important;color:'+c[3]+'!important">'+(m.a?'📥 ':m.r>=m.n?'✅ ':'📨 ')+esc(m.p.self?'Moi':m.p.n)+' '+m.r+'/'+m.n+(m.a?' · à valider':'')+'</span>'}).join('')+'</div></div>'}
 /* feuille « Demander à chacun sa partie » */
 /* 2.82.276 : « 👤 Confier à… » sur chaque point : on choisit la personne dans la liste, puis on peut lui demander le point tout de suite */
 async function odjWho(i){const o=odjGet();if(!o)return;const x=o.pts.find(y=>y.i===i);if(!x)return;const L=amList().filter(p=>p.n&&p.n!=='?').sort((p,q)=>(q.self?1:0)-(p.self?1:0)||String(p.n).localeCompare(String(q.n),'fr'));
