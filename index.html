@@ -3306,7 +3306,7 @@ var Q=M["index"];window.QRCodeLib=Q;window.qrMatrix=function(txt,ec){var q=new Q
 (function(){
 'use strict';
 /* ========= Agenda · données, dates, récurrences, .ics, sauvegarde ========= */
-const APP_VERSION='2.82.341';
+const APP_VERSION='2.82.342';
 /* Appli « Amicale » : même code, publiée aussi sur dam-cigogne.github.io/amicale/ (seul l'onglet du groupe). Mémoire séparée : préfixe agd-am- */
 const AMI=/\/amicale(\/|$)/.test(location.pathname)||/[?&]amicale=1/.test(location.search);
 const P=AMI?'agd-am-':'agd-';
@@ -3314,6 +3314,7 @@ const K={data:P+'data',set:P+'settings',meta:P+'meta',fired:P+'fired',ms:P+'ms'}
 const BACKUP_FILE=AMI?'amicale-sauvegarde.json':'agenda-sauvegarde.json';
 const ICS_FILE='agenda.ics';
 const CHANGELOG=[
+{v:'2.82.342',d:'20/12/2026',items:['🔊 Écran de réunion : <b>musique bien plus forte</b> (avec un limiteur pour ne pas saturer), le nom de l’ambiance s’affiche quand tu la changes, et l’écran <b>se met à jour tout seul</b> quand ton téléphone a une version plus récente.']},
 {v:'2.82.341',d:'20/12/2026',items:['📻 <b>Radios prêtes à l’emploi</b> sur la télécommande (🔊 › 📻 Ma radio) : FIP Jazz, FIP Groove, FIP Pop, FIP, FIP Monde, Groove Salad (chill), Christmas Lounge, Radio Swiss Jazz, Radio Swiss Classic. Un toucher et ça joue sur l’écran.']},
 {v:'2.82.340',d:'20/12/2026',items:['🎶 <b>Choisis l’ambiance de l’écran de réunion</b> depuis la télécommande (bouton 🔊) : 🎹 Piano doux, 🍸 Lounge, 🎉 Festif, 🕺 Funky, 🎄 Noël, 🌊 Zen, ou 📻 <b>ta radio</b> (colle le lien d’une webradio). Le changement est immédiat.','🥁 <b>Vrais bruitages enregistrés</b> (libres de droits) : roulement de caisse claire et cymbale, fanfare de cuivres et applaudissements pour le membre du mois, harpe à chaque partie, montée de suspense et scintillement pour les surprises.']},
 {v:'2.82.339',d:'20/12/2026',items:['🔊 <b>Son de l’écran de réunion</b> : il s’active avec ▲ ou ▼ sur la télécommande de la TV (OK sert à recharger l’écran). La nouvelle appli de l’écran (ecran.apk) lance même le son toute seule.']},
@@ -17432,7 +17433,7 @@ function odjRmSoon(){clearTimeout(ODJ_RM.t);ODJ_RM.t=setTimeout(()=>{odjRmSend()
 async function odjRmSend(off){if(!ODJ_RM.c||demo||!ecrSrv())return;const I=await ecrIds(ODJ_RM.c),k=ecrK(ODJ_RM.c);
  try{if(off){await ecrPut(I.pid,k,await ecrEnc(I.key,{on:0,t:Date.now()}));return}const o=odjGet();if(!o)return;const S_=odjSlides(o),js=JSON.stringify(S_);ODJ_RM.n=Math.max(0,Math.min(S_.length-1,ODJ_RM.n));
   if(js!==ODJ_RM.js){const PH=ODJ_RM.ph||(ODJ_RM.ph=new Set());for(const mm of js.matchAll(/data-cxph=\\"([^"\\]+)/g)){const pid=mm[1];if(PH.has(pid))continue;const u=await amCxPhGet(pid);if(!u)continue;const hh=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('agd-ecran-ph:'+ODJ_RM.c+':'+pid)))).slice(0,16).map(y=>y.toString(16).padStart(2,'0')).join('');await ecrPut(hh,k,await ecrEnc(I.key,{u}));PH.add(pid)}const v=Date.now();await ecrPut(I.id,k,await ecrEnc(I.key,{S:S_,ti:odjInfo(o).nm}));ODJ_RM.js=js;ODJ_RM.v=v}
-  await ecrPut(I.pid,k,await ecrEnc(I.key,{v:ODJ_RM.v,n:ODJ_RM.n,r:ODJ_RM.r||0,z:ODJ_RM.z||'',au:odjAuG(),on:1,t:Date.now()}));ODJ_RM.err=''}
+  await ecrPut(I.pid,k,await ecrEnc(I.key,{v:ODJ_RM.v,n:ODJ_RM.n,r:ODJ_RM.r||0,z:ODJ_RM.z||'',au:odjAuG(),av:APP_VERSION,on:1,t:Date.now()}));ODJ_RM.err=''}
  catch(e){const em=String(e&&e.message||''),pr=em==='pris',hs=/^http (\d+)/.exec(em);ODJ_RM.err=pr?'écran relié à un autre téléphone':hs?(hs[1]==='413'?'ordre du jour trop lourd pour l’écran':'serveur indisponible')+' ('+hs[1]+')':em==='réseau'?'le serveur n’a pas répondu ('+(e.det||'')+')':'erreur : '+em.slice(0,60);if(pr)toast('📺 Cet écran est déjà relié à un autre téléphone : sur l’écran, choisis « 🔄 Nouveau code » puis recommence',7000)}
  odjRmUpd()}
 const odjRmSt=h=>{const c=(String(h||'').match(/class="odp-it/g)||[]).length;return c>1?c:0};
