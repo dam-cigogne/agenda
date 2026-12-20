@@ -3306,7 +3306,7 @@ var Q=M["index"];window.QRCodeLib=Q;window.qrMatrix=function(txt,ec){var q=new Q
 (function(){
 'use strict';
 /* ========= Agenda · données, dates, récurrences, .ics, sauvegarde ========= */
-const APP_VERSION='2.82.342';
+const APP_VERSION='2.82.343';
 /* Appli « Amicale » : même code, publiée aussi sur dam-cigogne.github.io/amicale/ (seul l'onglet du groupe). Mémoire séparée : préfixe agd-am- */
 const AMI=/\/amicale(\/|$)/.test(location.pathname)||/[?&]amicale=1/.test(location.search);
 const P=AMI?'agd-am-':'agd-';
@@ -3314,6 +3314,7 @@ const K={data:P+'data',set:P+'settings',meta:P+'meta',fired:P+'fired',ms:P+'ms'}
 const BACKUP_FILE=AMI?'amicale-sauvegarde.json':'agenda-sauvegarde.json';
 const ICS_FILE='agenda.ics';
 const CHANGELOG=[
+{v:'2.82.343',d:'20/12/2026',items:['📻 Écran de réunion : s’il faut une touche pour lancer la radio, il l’affiche (« Appuie sur ▲ ou ▼ »), puis confirme « Radio en lecture » ou « Radio injoignable ». La version de l’écran s’affiche sur la page d’attente.']},
 {v:'2.82.342',d:'20/12/2026',items:['🔊 Écran de réunion : <b>musique bien plus forte</b> (avec un limiteur pour ne pas saturer), le nom de l’ambiance s’affiche quand tu la changes, et l’écran <b>se met à jour tout seul</b> quand ton téléphone a une version plus récente.']},
 {v:'2.82.341',d:'20/12/2026',items:['📻 <b>Radios prêtes à l’emploi</b> sur la télécommande (🔊 › 📻 Ma radio) : FIP Jazz, FIP Groove, FIP Pop, FIP, FIP Monde, Groove Salad (chill), Christmas Lounge, Radio Swiss Jazz, Radio Swiss Classic. Un toucher et ça joue sur l’écran.']},
 {v:'2.82.340',d:'20/12/2026',items:['🎶 <b>Choisis l’ambiance de l’écran de réunion</b> depuis la télécommande (bouton 🔊) : 🎹 Piano doux, 🍸 Lounge, 🎉 Festif, 🕺 Funky, 🎄 Noël, 🌊 Zen, ou 📻 <b>ta radio</b> (colle le lien d’une webradio). Le changement est immédiat.','🥁 <b>Vrais bruitages enregistrés</b> (libres de droits) : roulement de caisse claire et cymbale, fanfare de cuivres et applaudissements pour le membre du mois, harpe à chaque partie, montée de suspense et scintillement pour les surprises.']},
